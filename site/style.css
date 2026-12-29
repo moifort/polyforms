@@ -1,0 +1,63 @@
+@font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light;--bg:#F4F2EE;--ink:#17181F;--soft:#55565F;--line:#d9d5cc;--blue:#2F5BFF;--violet:#7A3CFF;--yellow:#FFB31A;--coral:#FF6B84;--teal:#2CC9A9}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Rubik,ui-rounded,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,h3{font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:8px}
+.nav,main>section,footer>*{width:min(1120px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:9;background:var(--ink);color:#fff;padding:12px 18px}
+
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;text-decoration:none;letter-spacing:-.01em}
+.nav nav{display:flex;align-items:center;gap:4px}
+.nav nav a,.nav button{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font:inherit;font-size:16px;color:inherit}
+.nav nav a:hover,.legal a:hover{text-decoration:underline;text-underline-offset:4px}
+.nav button{justify-content:center;min-width:44px;border:0;border-radius:14px;background:#e6e2d9;font-weight:500;cursor:pointer}
+.nav button:hover{background:#dad5c9}
+
+.hero{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:clamp(24px,5vw,72px);padding-block:clamp(24px,4vw,56px) clamp(56px,8vw,104px)}
+h1{font-size:clamp(38px,5.6vw,68px);line-height:1.04}
+.hero p{margin:22px 0 32px;font-size:clamp(18px,1.7vw,21px);color:var(--soft);max-width:32em}
+.mark{justify-self:center;width:auto;height:clamp(300px,42vw,520px)}
+.button{display:inline-flex;align-items:center;min-height:54px;padding:0 26px;border-radius:18px;background:var(--ink);color:#fff;font-weight:500;text-decoration:none}
+.button:hover{background:#34363f}
+
+h2{font-size:clamp(30px,3.6vw,44px);line-height:1.1}
+/* The five apps sit exactly like the five cubes of the logo. */
+.cubes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.cube{display:flex;flex-direction:column;min-height:clamp(320px,32vw,370px);padding:clamp(24px,3vw,36px);border-radius:36px;text-decoration:none;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
+.cube img{width:84px;height:84px;margin-bottom:auto;filter:drop-shadow(0 6px 12px rgb(0 0 0/.22))}
+.cube h3{margin-top:28px;font-size:clamp(26px,2.8vw,34px);line-height:1.1}
+.cube p{margin:10px 0 18px;max-width:30em}
+.on{font-weight:500;font-size:15px}
+.blue{background:var(--blue);color:#fff}.violet{background:var(--violet);color:#fff}
+.yellow{background:var(--yellow)}.coral{background:var(--coral)}.teal{background:var(--teal)}
+
+#projects{padding-block:clamp(64px,9vw,120px)}
+.lead{margin-top:12px;color:var(--soft)}
+.list{list-style:none;padding:0;margin-top:28px;display:grid;grid-template-columns:1fr 1fr;column-gap:48px}
+.list li{border-top:1px solid var(--line)}
+.list a{display:block;height:100%;padding:20px 0;text-decoration:none}
+.list b{display:block;font-weight:600;font-size:19px}
+.list span{color:var(--soft)}
+.list a:hover b{text-decoration:underline;text-underline-offset:4px}
+
+footer{background:var(--ink);color:#fff;padding-block:clamp(48px,7vw,88px) 28px}
+footer div p{margin:12px 0 6px;color:#c9c9d2}
+.mail{display:inline-block;padding-block:8px;font-size:clamp(24px,4.4vw,48px);font-weight:600;letter-spacing:-.02em;text-underline-offset:.16em;text-decoration-thickness:2px}
+footer :focus-visible{outline-color:#fff}
+.legal{margin-top:clamp(40px,6vw,72px);font-size:15px;color:#a9a9b5}
+.legal a{display:inline-block;padding:10px 0;margin-left:16px;color:#fff}
+
+@media(hover:hover){.cube:hover{transform:translateY(-6px)}}
+@media(max-width:720px){
+  .hero{grid-template-columns:1fr;padding-top:8px}.mark{order:-1;height:270px}
+  .cubes,.list{grid-template-columns:1fr}.cube{min-height:290px;border-radius:30px}
+  .legal a{margin:0 16px 0 0}
+}
+@media(max-width:480px){.nav nav a{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cube{transition:none}.cube:hover{transform:none}}

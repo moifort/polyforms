@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polyforms</title>
+<meta name="description" content="Polyforms conçoit des applications pour iPhone et Mac : lectures, cave à vin, cuisine, dictée vocale et suivi du Mac.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Polyforms">
+<meta property="og:description" content="Apps for iPhone and Mac: reading, wine, cooking, dictation and Mac monitoring.">
+<meta property="og:url" content="https://polyforms.co/">
+<meta property="og:image" content="https://polyforms.co/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Polyforms: five coloured cubes assembled into the letter P">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4F2EE">
+<link rel="canonical" href="https://polyforms.co/">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="rubik.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#apps" data-i18n="skip">Aller aux applications</a>
+<header class="nav">
+  <a class="brand" href="#top"><img src="favicon.png" alt="" width="32" height="32">Polyforms</a>
+  <nav>
+    <a href="#apps" data-i18n="nav.apps">Applications</a>
+    <a href="#projects" data-i18n="nav.projects">Projets</a>
+    <a href="#contact">Contact</a>
+    <button type="button" id="lang" lang="en" aria-label="Switch to English">EN</button>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <h1 data-i18n="hero.title">Des applications pour les gestes du quotidien.</h1>
+      <p data-i18n="hero.text">Suivre ses lectures, ranger sa cave, améliorer une recette, dicter un message. Polyforms est le studio indépendant de Thibaut Mottet, à Paris.</p>
+      <a class="button" href="#apps" data-i18n="hero.cta">Voir les applications</a>
+    </div>
+    <img class="mark" src="logo.webp" width="675" height="1000" alt="Cinq cubes de couleur assemblés en forme de P" data-i18n-alt="hero.alt">
+  </section>
+
+  <section id="apps" aria-labelledby="apps-title">
+    <h2 id="apps-title" data-i18n="nav.apps">Applications</h2>
+    <div class="cubes">
+      <a class="cube blue" href="https://boukin.polyforms.co/">
+        <img src="icons/boukin.webp" alt="" width="96" height="96">
+        <h3>Boukin</h3>
+        <p data-i18n="boukin">Une photo de la couverture, et le livre rejoint la bibliothèque. Une alerte signale chaque nouveau tome des séries suivies.</p>
+        <span class="on">iPhone</span>
+      </a>
+      <a class="cube violet" href="https://dictate.polyforms.co/">
+        <img src="icons/dictate.webp" alt="" width="96" height="96">
+        <h3>Dictate</h3>
+        <p data-i18n="dictate">Maintenir une touche, parler, relâcher : un texte propre apparaît là où se trouve le curseur.</p>
+        <span class="on" data-i18n="on.macfree">Mac, gratuit et open source</span>
+      </a>
+      <a class="cube yellow" href="https://apps.apple.com/app/id6792835124">
+        <img src="icons/shuhari.webp" alt="" width="96" height="96">
+        <h3>Shuhari</h3>
+        <p data-i18n="shuhari">Un carnet de cuisine où chaque recette progresse : une note, une remarque, et la version suivante est proposée.</p>
+        <span class="on">iPhone</span>
+      </a>
+      <a class="cube coral" href="https://vinarium.polyforms.co/">
+        <img src="icons/vinarium.webp" alt="" width="96" height="96">
+        <h3>Vinarium</h3>
+        <p data-i18n="vinarium">Une photo de l’étiquette remplit la fiche du vin. Chaque bouteille a sa place dans la cave, partagée avec le foyer.</p>
+        <span class="on">iPhone</span>
+      </a>
+      <a class="cube teal" href="https://stats.polyforms.co/">
+        <img src="icons/stats.webp" alt="" width="96" height="96">
+        <h3>Minimal Stats</h3>
+        <p data-i18n="stats">Processeur, réseau, mémoire et disque : quatre petits graphiques en direct dans la barre des menus.</p>
+        <span class="on" data-i18n="on.macfree">Mac, gratuit et open source</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="projects" aria-labelledby="projects-title">
+    <h2 id="projects-title" data-i18n="projects.title">Projets ouverts</h2>
+    <p class="lead" data-i18n="projects.text">Des outils, un jeu et des objets connectés, dont le code est public.</p>
+    <ul class="list">
+      <li><a href="https://moifort.github.io/seestar-viewer/"><b>Seestar Companion</b><span data-i18n="p.seestar">Les images du télescope Seestar S30 en plein écran, sur Apple TV, iPad et iPhone.</span></a></li>
+      <li><a href="https://github.com/moifort/moyo-go"><b>Moyo</b><span data-i18n="p.moyo">Jouer au go sur Mac contre seize adversaires, du débutant au dan, sans connexion.</span></a></li>
+      <li><a href="https://moifort.github.io/label-generator/"><b>Gridfinity Label Generator</b><span data-i18n="p.label">Des étiquettes à imprimer en 3D pour les boîtes de rangement Gridfinity.</span></a></li>
+      <li><a href="https://moifort.github.io/virt/"><b>VIRT</b><span data-i18n="p.virt">Une île de pêche en pixel art, à explorer dans le navigateur.</span></a></li>
+      <li><a href="https://github.com/moifort/stock-alert"><b>Stock Alert</b><span data-i18n="p.stock">Un capteur pour Apple Home qui prévient quand un bocal se vide.</span></a></li>
+      <li><a href="https://github.com/moifort/homebridge-create-fan"><b>Homebridge Create Fan</b><span data-i18n="p.fan">Les ventilateurs de plafond CREATE dans l’app Maison, sans passer par le cloud.</span></a></li>
+      <li><a href="https://moifort.github.io/audible-api-ts/"><b>audible-api-ts</b><span data-i18n="p.audible">Un client TypeScript pour la bibliothèque et le catalogue Audible.</span></a></li>
+      <li><a href="https://github.com/moifort/kindle-api-ts"><b>kindle-api-ts</b><span data-i18n="p.kindle">Un client TypeScript pour lire sa bibliothèque Kindle.</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer id="contact">
+  <div>
+    <h2>Contact</h2>
+    <p data-i18n="contact.text">Une question sur une application, un problème, une idée ?</p>
+    <a class="mail" href="mailto:thibaut@polyforms.co">thibaut@polyforms.co</a>
+  </div>
+  <p class="legal"><span data-i18n="legal">Polyforms, Thibaut Mottet, Paris. Site hébergé par GitHub, sans cookie ni mesure d’audience.</span>
+    <a href="https://github.com/moifort">GitHub</a> <a href="https://mottet.me">mottet.me</a></p>
+</footer>
+<script src="i18n.js"></script>
+</body>
+</html>
