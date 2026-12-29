@@ -1,11 +1,11 @@
 // The page is written in French; this carries the English and the language switch.
 {
   const en = {
-    'meta.description': 'Polyforms makes apps for iPhone and Mac: reading, wine, cooking, voice dictation and Mac monitoring.',
+    'meta.description': 'Polyforms makes apps for iPhone, Android and Mac: reading, wine, cooking, voice dictation and Mac monitoring.',
     skip: 'Skip to the apps',
     'nav.apps': 'Apps',
     'nav.projects': 'Projects',
-    'hero.text': 'Simple apps for iPhone and Mac.',
+    'hero.text': 'Simple apps for iPhone, Android and Mac.',
     'hero.alt': 'Six pieces of glass that form the letter P',
     boukin: 'One photo, and the book joins the library.',
     dictate: 'Speech becomes clean text, right at the cursor.',
