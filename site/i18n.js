@@ -23,7 +23,8 @@
     'p.fan': 'CREATE ceiling fans in the Home app, without the cloud.',
     'p.audible': 'A TypeScript client for the Audible library and catalogue.',
     'p.kindle': 'A TypeScript client that reads a Kindle library.',
-    legal: 'Polyforms is the independent studio of Thibaut Mottet, in Paris. Hosted by GitHub, with no cookies and no analytics.',
+    'legal.owner': 'Polyforms is the trade name of Thibaut Mottet, a sole trader (EI) registered in France, publisher of this site.',
+    'legal.host': 'Hosted by GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States. No cookies, no analytics.',
   }
   const root = document.documentElement
   const button = document.getElementById('lang')

@@ -59,13 +59,12 @@ h2{font-size:clamp(34px,4.6vw,56px);line-height:1.07}
 footer{background:var(--gray);padding-block:clamp(64px,8vw,110px) 28px}
 .mail{display:inline-block;margin-top:8px;padding-block:8px;font-size:clamp(20px,2.4vw,28px);color:var(--soft)}
 .legal{margin-top:clamp(56px,7vw,96px);padding-top:16px;border-top:1px solid var(--line);font-size:13px;letter-spacing:-.01em;color:var(--soft)}
-.legal a{display:inline-block;padding:10px 0;margin-left:14px;color:var(--ink)}
+.legal a{display:inline-block;padding:10px 0;margin-right:16px;color:var(--ink)}
 
 @media(hover:hover){a.store:hover{background:var(--ink);color:#fff}.dock a:hover img{transform:translateY(-8px) scale(1.12)}.app:hover .icon img{transform:scale(1.06)}}
 @media(max-width:760px){
   .app,.app:nth-child(-n+2){grid-column:1/-1;padding-top:48px}
   .list{grid-template-columns:1fr}
-  .legal a{margin:0 16px 0 0}
 }
 @media(max-width:480px){.nav nav a{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dock img,.icon img{transition:none}}
