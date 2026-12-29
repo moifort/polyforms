@@ -12,19 +12,19 @@
 <meta property="og:image" content="https://polyforms.co/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Polyforms: five coloured cubes assembled into the letter P">
+<meta property="og:image:alt" content="Polyforms: a cube of clear glass that draws the letter P">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F4F2EE">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://polyforms.co/">
-<link rel="icon" href="favicon.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="rubik.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#apps" data-i18n="skip">Aller aux applications</a>
-<header class="nav">
-  <a class="brand" href="#top"><img src="favicon.png" alt="" width="32" height="32">Polyforms</a>
+<header class="nav glass">
+  <a class="brand" href="#top"><img src="logo.svg" alt="" width="14" height="24">Polyforms</a>
   <nav>
     <a href="#apps" data-i18n="nav.apps">Applications</a>
     <a href="#projects" data-i18n="nav.projects">Projets</a>
@@ -35,52 +35,56 @@
 
 <main id="top">
   <section class="hero">
-    <div>
-      <h1 data-i18n="hero.title">Des applications pour les gestes du quotidien.</h1>
-      <p data-i18n="hero.text">Suivre ses lectures, ranger sa cave, améliorer une recette, dicter un message. Polyforms est le studio indépendant de Thibaut Mottet, à Paris.</p>
-      <a class="button" href="#apps" data-i18n="hero.cta">Voir les applications</a>
+    <h1>Polyforms</h1>
+    <p data-i18n="hero.text">Des applications simples pour iPhone et Mac.</p>
+    <video class="mark" poster="logo.webp" width="900" height="900" muted loop playsinline aria-label="Un cube de verre qui dessine la lettre P" data-i18n-aria="hero.alt"><source src="logo.mp4" type="video/mp4"></video>
+    <div class="dock glass">
+      <a href="https://boukin.polyforms.co/" aria-label="Boukin"><img src="icons/boukin.webp" alt="" width="64" height="64"></a>
+      <a href="https://vinarium.polyforms.co/" aria-label="Vinarium"><img src="icons/vinarium.webp" alt="" width="64" height="64"></a>
+      <a href="https://apps.apple.com/app/id6792835124" aria-label="Shuhari"><img src="icons/shuhari.webp" alt="" width="64" height="64"></a>
+      <a href="https://dictate.polyforms.co/" aria-label="Dictate"><img src="icons/dictate.webp" alt="" width="64" height="64"></a>
+      <a href="https://stats.polyforms.co/" aria-label="Minimal Stats"><img src="icons/stats.webp" alt="" width="64" height="64"></a>
     </div>
-    <img class="mark" src="logo.webp" width="675" height="1000" alt="Cinq cubes de couleur assemblés en forme de P" data-i18n-alt="hero.alt">
   </section>
 
   <section id="apps" aria-labelledby="apps-title">
     <h2 id="apps-title" data-i18n="nav.apps">Applications</h2>
-    <div class="cubes">
-      <a class="cube blue" href="https://boukin.polyforms.co/">
-        <img src="icons/boukin.webp" alt="" width="96" height="96">
+    <div class="apps">
+      <a class="app" href="https://boukin.polyforms.co/">
+        <span class="icon"><img src="icons/boukin.webp" alt="" width="112" height="112"></span>
         <h3>Boukin</h3>
-        <p data-i18n="boukin">Une photo de la couverture, et le livre rejoint la bibliothèque. Une alerte signale chaque nouveau tome des séries suivies.</p>
+        <p data-i18n="boukin">Le livre rejoint la bibliothèque d’une simple photo.</p>
         <span class="on">iPhone</span>
       </a>
-      <a class="cube violet" href="https://dictate.polyforms.co/">
-        <img src="icons/dictate.webp" alt="" width="96" height="96">
+      <a class="app" href="https://vinarium.polyforms.co/">
+        <span class="icon"><img src="icons/vinarium.webp" alt="" width="112" height="112"></span>
+        <h3>Vinarium</h3>
+        <p data-i18n="vinarium">La cave à vin, rangée bouteille par bouteille.</p>
+        <span class="on">iPhone</span>
+      </a>
+      <a class="app" href="https://apps.apple.com/app/id6792835124">
+        <span class="icon"><img src="icons/shuhari.webp" alt="" width="112" height="112"></span>
+        <h3>Shuhari</h3>
+        <p data-i18n="shuhari">La recette progresse à chaque essai.</p>
+        <span class="on">iPhone</span>
+      </a>
+      <a class="app" href="https://dictate.polyforms.co/">
+        <span class="icon"><img src="icons/dictate.webp" alt="" width="112" height="112"></span>
         <h3>Dictate</h3>
-        <p data-i18n="dictate">Maintenir une touche, parler, relâcher : un texte propre apparaît là où se trouve le curseur.</p>
+        <p data-i18n="dictate">La voix devient un texte propre, là où est le curseur.</p>
         <span class="on" data-i18n="on.macfree">Mac, gratuit et open source</span>
       </a>
-      <a class="cube yellow" href="https://apps.apple.com/app/id6792835124">
-        <img src="icons/shuhari.webp" alt="" width="96" height="96">
-        <h3>Shuhari</h3>
-        <p data-i18n="shuhari">Un carnet de cuisine où chaque recette progresse : une note, une remarque, et la version suivante est proposée.</p>
-        <span class="on">iPhone</span>
-      </a>
-      <a class="cube coral" href="https://vinarium.polyforms.co/">
-        <img src="icons/vinarium.webp" alt="" width="96" height="96">
-        <h3>Vinarium</h3>
-        <p data-i18n="vinarium">Une photo de l’étiquette remplit la fiche du vin. Chaque bouteille a sa place dans la cave, partagée avec le foyer.</p>
-        <span class="on">iPhone</span>
-      </a>
-      <a class="cube teal" href="https://stats.polyforms.co/">
-        <img src="icons/stats.webp" alt="" width="96" height="96">
+      <a class="app" href="https://stats.polyforms.co/">
+        <span class="icon"><img src="icons/stats.webp" alt="" width="112" height="112"></span>
         <h3>Minimal Stats</h3>
-        <p data-i18n="stats">Processeur, réseau, mémoire et disque : quatre petits graphiques en direct dans la barre des menus.</p>
+        <p data-i18n="stats">L’état du Mac, en direct dans la barre des menus.</p>
         <span class="on" data-i18n="on.macfree">Mac, gratuit et open source</span>
       </a>
     </div>
   </section>
 
   <section id="projects" aria-labelledby="projects-title">
-    <h2 id="projects-title" data-i18n="projects.title">Projets ouverts</h2>
+    <h2 id="projects-title" data-i18n="nav.projects">Projets</h2>
     <p class="lead" data-i18n="projects.text">Des outils, un jeu et des objets connectés, dont le code est public.</p>
     <ul class="list">
       <li><a href="https://moifort.github.io/seestar-viewer/"><b>Seestar Companion</b><span data-i18n="p.seestar">Les images du télescope Seestar S30 en plein écran, sur Apple TV, iPad et iPhone.</span></a></li>
@@ -98,10 +102,9 @@
 <footer id="contact">
   <div>
     <h2>Contact</h2>
-    <p data-i18n="contact.text">Une question sur une application, un problème, une idée ?</p>
     <a class="mail" href="mailto:thibaut@polyforms.co">thibaut@polyforms.co</a>
   </div>
-  <p class="legal"><span data-i18n="legal">Polyforms, Thibaut Mottet, Paris. Site hébergé par GitHub, sans cookie ni mesure d’audience.</span>
+  <p class="legal"><span data-i18n="legal">Polyforms est le studio indépendant de Thibaut Mottet, à Paris. Site hébergé par GitHub, sans cookie ni mesure d’audience.</span>
     <a href="https://github.com/moifort">GitHub</a> <a href="https://mottet.me">mottet.me</a></p>
 </footer>
 <script src="i18n.js"></script>

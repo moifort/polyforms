@@ -1,63 +1,67 @@
-@font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
-:root{color-scheme:light;--bg:#F4F2EE;--ink:#17181F;--soft:#55565F;--line:#d9d5cc;--blue:#2F5BFF;--violet:#7A3CFF;--yellow:#FFB31A;--coral:#FF6B84;--teal:#2CC9A9}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Rubik,ui-rounded,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}
-a{color:inherit}
-h1,h2,h3,p,ul{margin:0}
-h1,h2,h3{font-weight:600;letter-spacing:-.02em;text-wrap:balance}
-:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:8px}
-.nav,main>section,footer>*{width:min(1120px,100% - 40px);margin-inline:auto}
-.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:9;background:var(--ink);color:#fff;padding:12px 18px}
+/* San Francisco on Apple devices, Inter elsewhere. */
+@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--ink:#1d1d1f;--soft:#6e6e73;--gray:#f5f5f7;--line:#d2d2d7}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font:400 17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",sans-serif;letter-spacing:-.022em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Helvetica Neue",sans-serif;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
+:focus-visible{outline:3px solid #0071e3;outline-offset:3px;border-radius:12px}
+main>section,footer>*{width:min(1080px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:20;background:var(--ink);color:#fff;padding:12px 18px}
 
-.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;text-decoration:none;letter-spacing:-.01em}
-.nav nav{display:flex;align-items:center;gap:4px}
-.nav nav a,.nav button{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font:inherit;font-size:16px;color:inherit}
-.nav nav a:hover,.legal a:hover{text-decoration:underline;text-underline-offset:4px}
-.nav button{justify-content:center;min-width:44px;border:0;border-radius:14px;background:#e6e2d9;font-weight:500;cursor:pointer}
-.nav button:hover{background:#dad5c9}
+/* Liquid Glass: what is behind is blurred, the rim catches the light. */
+.glass{position:relative;background:linear-gradient(180deg,rgb(255 255 255/.42),rgb(248 249 252/.16));-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 1px #fff,inset 0 -1px 1px rgb(255 255 255/.7),inset 0 0 0 1px rgb(255 255 255/.45),0 0 0 .5px rgb(0 0 0/.1),0 12px 34px rgb(20 24 34/.12)}
 
-.hero{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:clamp(24px,5vw,72px);padding-block:clamp(24px,4vw,56px) clamp(56px,8vw,104px)}
-h1{font-size:clamp(38px,5.6vw,68px);line-height:1.04}
-.hero p{margin:22px 0 32px;font-size:clamp(18px,1.7vw,21px);color:var(--soft);max-width:32em}
-.mark{justify-self:center;width:auto;height:clamp(300px,42vw,520px)}
-.button{display:inline-flex;align-items:center;min-height:54px;padding:0 26px;border-radius:18px;background:var(--ink);color:#fff;font-weight:500;text-decoration:none}
-.button:hover{background:#34363f}
+.nav{position:fixed;background:linear-gradient(180deg,rgb(255 255 255/.7),rgb(250 250 252/.5));z-index:10;top:14px;left:50%;translate:-50% 0;width:min(720px,100% - 28px);height:54px;padding:0 8px 0 22px;border-radius:27px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:17px}
+.brand img{height:24px;width:auto}
+.nav nav{display:flex;align-items:center;gap:2px}
+.nav nav a,.nav button{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 13px;font-size:14px;letter-spacing:-.01em;color:#000000c4}
+.nav nav a:hover{color:#000}
+.nav button{min-width:44px;height:38px;margin-left:6px;border:0;border-radius:19px;background:rgb(0 0 0/.06);font-family:inherit;font-weight:500;cursor:pointer}
+.nav button:hover{background:rgb(0 0 0/.11)}
 
-h2{font-size:clamp(30px,3.6vw,44px);line-height:1.1}
-/* The five apps sit exactly like the five cubes of the logo. */
-.cubes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
-.cube{display:flex;flex-direction:column;min-height:clamp(320px,32vw,370px);padding:clamp(24px,3vw,36px);border-radius:36px;text-decoration:none;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
-.cube img{width:84px;height:84px;margin-bottom:auto;filter:drop-shadow(0 6px 12px rgb(0 0 0/.22))}
-.cube h3{margin-top:28px;font-size:clamp(26px,2.8vw,34px);line-height:1.1}
-.cube p{margin:10px 0 18px;max-width:30em}
-.on{font-weight:500;font-size:15px}
-.blue{background:var(--blue);color:#fff}.violet{background:var(--violet);color:#fff}
-.yellow{background:var(--yellow)}.coral{background:var(--coral)}.teal{background:var(--teal)}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(112px,15vh,150px)}
+h1{font-size:clamp(52px,8.4vw,104px);line-height:1;letter-spacing:-.045em}
+.hero p{margin-top:14px;font-size:clamp(20px,2.2vw,28px);line-height:1.25;color:var(--soft);text-wrap:balance}
+.mark{width:min(600px,112%);max-width:none;height:auto;aspect-ratio:1;margin:-12px 0 -2%;mix-blend-mode:darken;filter:brightness(1.015)}
+.dock{display:flex;gap:clamp(8px,1.6vw,16px);padding:clamp(10px,1.4vw,14px);border-radius:clamp(26px,3vw,32px)}
+.dock img{width:clamp(46px,6.4vw,64px);height:auto;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 
-#projects{padding-block:clamp(64px,9vw,120px)}
-.lead{margin-top:12px;color:var(--soft)}
-.list{list-style:none;padding:0;margin-top:28px;display:grid;grid-template-columns:1fr 1fr;column-gap:48px}
+h2{font-size:clamp(34px,4.6vw,56px);line-height:1.07}
+#apps{padding-top:clamp(96px,13vw,170px)}
+.apps{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:clamp(28px,4vw,48px)}
+.app{grid-column:span 2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:52px 26px 34px;border-radius:30px;background:var(--gray)}
+.app:nth-child(-n+2){grid-column:span 3;padding-top:68px}
+.icon{position:relative;margin-bottom:30px}
+.icon img{width:96px;height:auto;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.app:nth-child(-n+2) .icon img{width:112px}
+.app h3{font-size:28px;line-height:1.14}
+.app p{margin:8px 0 20px;font-size:19px;line-height:1.32;max-width:19em;text-wrap:balance}
+.on{margin-top:auto;font-size:14px;color:var(--soft)}
+
+#projects{padding-block:clamp(96px,13vw,170px)}
+.lead{margin-top:14px;font-size:clamp(19px,1.9vw,24px);line-height:1.3;color:var(--soft)}
+.list{list-style:none;padding:0;margin-top:clamp(28px,4vw,48px);display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
 .list li{border-top:1px solid var(--line)}
-.list a{display:block;height:100%;padding:20px 0;text-decoration:none}
+.list a{display:block;height:100%;padding:20px 0 22px}
 .list b{display:block;font-weight:600;font-size:19px}
 .list span{color:var(--soft)}
-.list a:hover b{text-decoration:underline;text-underline-offset:4px}
+.list a:hover b,.mail:hover,.legal a:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 
-footer{background:var(--ink);color:#fff;padding-block:clamp(48px,7vw,88px) 28px}
-footer div p{margin:12px 0 6px;color:#c9c9d2}
-.mail{display:inline-block;padding-block:8px;font-size:clamp(24px,4.4vw,48px);font-weight:600;letter-spacing:-.02em;text-underline-offset:.16em;text-decoration-thickness:2px}
-footer :focus-visible{outline-color:#fff}
-.legal{margin-top:clamp(40px,6vw,72px);font-size:15px;color:#a9a9b5}
-.legal a{display:inline-block;padding:10px 0;margin-left:16px;color:#fff}
+footer{background:var(--gray);padding-block:clamp(64px,8vw,110px) 28px}
+.mail{display:inline-block;margin-top:8px;padding-block:8px;font-size:clamp(20px,2.4vw,28px);color:var(--soft)}
+.legal{margin-top:clamp(56px,7vw,96px);padding-top:16px;border-top:1px solid var(--line);font-size:13px;letter-spacing:-.01em;color:var(--soft)}
+.legal a{display:inline-block;padding:10px 0;margin-left:14px;color:var(--ink)}
 
-@media(hover:hover){.cube:hover{transform:translateY(-6px)}}
-@media(max-width:720px){
-  .hero{grid-template-columns:1fr;padding-top:8px}.mark{order:-1;height:270px}
-  .cubes,.list{grid-template-columns:1fr}.cube{min-height:290px;border-radius:30px}
+@media(hover:hover){.dock a:hover img{transform:translateY(-8px) scale(1.12)}.app:hover .icon img{transform:scale(1.06)}}
+@media(max-width:760px){
+  .app,.app:nth-child(-n+2){grid-column:1/-1;padding-top:48px}
+  .list{grid-template-columns:1fr}
   .legal a{margin:0 16px 0 0}
 }
 @media(max-width:480px){.nav nav a{display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cube{transition:none}.cube:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dock img,.icon img{transition:none}}
+@media(prefers-reduced-transparency:reduce){.glass{background:#fbfbfd;-webkit-backdrop-filter:none;backdrop-filter:none}}
