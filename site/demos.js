@@ -14,34 +14,67 @@
       signal.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason) }, { once: true })
     })
 
-  // A page of the app opens as on iOS: it grows from the middle, or rises from the bottom over the last one.
-  // Only `transform` and `opacity` move here: the graphics chip does all the work, so a phone keeps up.
-  const slide = { duration: 720, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'both' }
-  const play = (node, steps, reverse, options) => node.animate(reverse ? [...steps].reverse() : steps, { ...slide, ...options })
-  const rest = 'translateZ(0)'
-  // The page left behind shrinks around the island (see its transform-origin) and darkens.
-  const back = ({ page, shade }, scale, dark, reverse) => {
-    play(page, [{ transform: rest }, { transform: `${rest} scale(${scale})` }], reverse)
-    play(shade, [{ opacity: 0 }, { opacity: dark }], reverse)
+  // Each phone goes through its app as a finger would. A page is pushed from the right over the last one, a
+  // sheet rises from the bottom, and the app goes back into its icon. A tap or a swipe is [x, y] in % of the screen.
+  // Only `transform` and `opacity` move inside the app: the graphics chip does all the work, so a phone keeps up.
+  const tours = {
+    boukin: {
+      pages: ['statistics', 'home', 'library', 'book', 'series'],
+      sheet: 'player',
+      tabs: true,
+      async play(ios) {
+        await ios.stay(2300)
+        await ios.present()
+        await ios.stay(2400)
+        ios.show('home') // out of sight, under the player
+        await ios.dismiss([50, 18])
+        await ios.stay(1200)
+        await ios.lower() // down to the tab bar
+        await ios.stay(250)
+        await ios.push('library', [33, 93])
+        await ios.stay(1500)
+        ios.raise(310)
+        await ios.push('book', [47, 73])
+        await ios.stay(2100)
+        await ios.push('series', [30, 46.7])
+        await ios.stay(2500)
+        await ios.close()
+        ios.show('statistics')
+        await ios.stay(650)
+        await ios.open()
+      },
+    },
+    vinarium: {
+      pages: ['1', '2', '3'],
+      async play(ios) {
+        await ios.stay(2300)
+        await ios.push('2', [42, 49])
+        await ios.stay(2300)
+        await ios.pop([9, 9.6])
+        await ios.stay(1100)
+        await ios.push('3', [89, 67.5])
+        await ios.stay(2500)
+        await ios.pop()
+      },
+    },
+    shuhari: {
+      pages: ['1', '2', '3'],
+      async play(ios) {
+        await ios.stay(2300)
+        await ios.push('2')
+        await ios.stay(2400)
+        await ios.pop()
+        await ios.stay(1100)
+        await ios.push('3')
+        await ios.stay(2400)
+        await ios.pop()
+      },
+    },
   }
-  // The growing page takes over the status bar only once it is in place.
-  const grow = ({ page, card, full }) => {
-    play(page, [{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1 }], false, { easing: 'linear' })
-    play(card, [{ transform: `${rest} scale(.34)` }, { transform: rest }])
-    play(full, [{ opacity: 0 }, { opacity: 1 }], false, { duration: 260, delay: 460, easing: 'linear' })
-  }
-  const shrink = ({ page, card, full }) => {
-    play(full, [{ opacity: 1 }, { opacity: 0 }], false, { duration: 60, easing: 'linear' })
-    play(card, [{ transform: rest }, { transform: `${rest} scale(.34)` }])
-    play(page, [{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], false, { easing: 'linear' })
-  }
-  // A page longer than the screen, scrolled to its foot under the status bar.
-  const scroll = ({ long }, height) =>
-    play(long, [{ transform: rest }, { transform: `translate3d(0,calc(${height}px - 100%),0)` }], false, { duration: 1700, easing: 'cubic-bezier(.45,0,.15,1)' })
-  const rise = ({ page }, reverse) => play(page, [{ transform: 'translate3d(0,101%,0)' }, { transform: rest }], reverse)
 
   // The card's icon flies to the phone's home screen, then grows into the app, as on iOS.
   const phone = (card, stage, name) => {
+    const tour = tours[name]
     const icon = card.querySelector('.icon img')
     const body = el('div', 'phone', stage)
     const screen = el('div', 'screen', body)
@@ -54,29 +87,126 @@
     }
     el('i', 'wallpaper', screen)
     const app = el('div', 'launch', screen)
-    const view = (n, inCard, whole) => {
-      const page = el('div', 'page', app)
-      const src = `screens/${name}-${n}.webp`
-      const card = inCard && picture(src, 'card', page)
-      const full = whole && picture(src, 'full', page)
-      return { page, card, full, shade: el('i', 'shade', page) }
+    const under = el('div', 'under', app)
+    const page = (id, parent) => {
+      const node = el('div', 'page', parent)
+      picture(`screens/${name}-${id}.webp`, 'full', node)
+      return { node, shade: el('i', 'shade', node) }
     }
-    const [home, detail, sheet] = [view(1, false, true), view(2, true, true), view(3, true, false)]
-    // Boukin's first page is a long capture without its status bar, which stays in place above it.
-    if (name === 'boukin') {
-      const frame = el('div', 'full frame', home.page)
-      home.long = home.full
-      home.long.className = 'long'
-      frame.append(home.long)
-      picture(`screens/${name}-bar.webp`, 'status', frame)
-      home.page.append(home.shade)
-    }
-    detail.page.classList.add('unseen')
-    sheet.page.classList.add('below')
-    picture(icon.src, 'splash', app)
+    const pages = Object.fromEntries(tour.pages.map((id) => [id, page(id, under)]))
+    // The tab bar is on its own, for it stays in place while the pages slide under it.
+    const tabs = tour.tabs && Object.fromEntries(tour.pages.map((id) => [id, picture(`screens/${name}-${id}-tabs.webp`, 'tabbar', under)]))
+    const veil = el('i', 'shade', under)
+    const sheet = tour.sheet && page(tour.sheet, app).node
+    sheet?.classList.add('sheet')
+    const splash = picture(icon.src, 'splash', app)
+    picture('screens/status.webp', 'status', screen)
     el('i', 'island', screen)
+    const finger = el('i', 'finger', screen)
     // Decoded ahead, so that no page is decoded in the middle of a move.
     const ready = Promise.all([...stage.querySelectorAll('img')].map((img) => img.decode().catch(() => {})))
+
+    const stack = [] // the pages open, the last one in front
+    let size = [0, 0]
+    let low = 0
+    const slide = { duration: 540, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'both' }
+    const move = (node, frames, options) => node.animate(frames, { ...slide, ...options })
+    const across = (part) => `translate3d(${part}%,0,0)`
+    const show = (id) => {
+      stack.splice(0, stack.length, id)
+      for (const key of tour.pages) {
+        move(pages[key].node, [{ transform: across(0), opacity: key === id ? 1 : 0 }], { duration: 0 })
+        move(pages[key].shade, [{ opacity: 0 }], { duration: 0 })
+        if (tabs) move(tabs[key], [{ opacity: key === id ? 1 : 0 }], { duration: 0 })
+      }
+    }
+    // The app as large as the screen, or as small as its icon: its place, then its outline.
+    const whole = [{ transform: 'none' }, { clipPath: 'inset(0 0 0 0 round 33px)' }]
+    const small = () => [{ transform: app.style.getPropertyValue('--from') }, { clipPath: `inset(0 0 ${app.style.getPropertyValue('--crop')} 0 round 48px)` }]
+    const actions = (signal) => {
+      const stay = (ms) => wait(ms, signal)
+      const at = ([x, y]) => `translate3d(${(x / 100) * size[0]}px,${(y / 100) * size[1]}px,0)`
+      const tap = async (point) => {
+        if (!point) return
+        const spot = at(point)
+        move(finger, [
+          { transform: `${spot} scale(1.5)`, opacity: 0 },
+          { transform: `${spot} scale(1)`, opacity: 1, offset: 0.4 },
+          { transform: `${spot} scale(.8)`, opacity: 1, offset: 0.6 },
+          { transform: `${spot} scale(1.25)`, opacity: 0 },
+        ], { duration: 520, easing: 'ease-out' })
+        await stay(310)
+      }
+      // The finger goes along with what it drags.
+      const drag = (from, to) =>
+        move(finger, [{ transform: at(from), opacity: 0 }, { transform: at(from), opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.4 }, { transform: at(to), opacity: 0, offset: 0.62 }, { transform: at(to), opacity: 0 }])
+      return {
+        stay,
+        show,
+        // The page behind goes a third of the way out, darker, as in every iOS navigation.
+        async push(id, point) {
+          await tap(point)
+          const last = stack.at(-1)
+          move(pages[last].node, [{ transform: across(0) }, { transform: across(-30) }])
+          move(pages[last].shade, [{ opacity: 0 }, { opacity: 0.35 }])
+          move(pages[id].node, [{ transform: across(100), opacity: 1 }, { transform: across(0), opacity: 1 }])
+          if (tabs) move(tabs[id], [{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'linear' })
+          stack.push(id)
+          await stay(slide.duration)
+        },
+        // Back by the button, or by a swipe from the edge.
+        async pop(point) {
+          await tap(point)
+          const id = stack.pop()
+          const last = stack.at(-1)
+          const options = point ? {} : { duration: 640, easing: 'cubic-bezier(.4,.1,.1,1)' }
+          if (!point) drag([3, 58], [82, 56])
+          move(pages[id].node, [{ transform: across(0), opacity: 1 }, { transform: across(100), opacity: 1, offset: 0.999 }, { transform: across(100), opacity: 0 }], options)
+          move(pages[last].node, [{ transform: across(-30) }, { transform: across(0) }], options)
+          move(pages[last].shade, [{ opacity: 0.35 }, { opacity: 0 }], options)
+          await stay(options.duration ?? slide.duration)
+        },
+        async present() {
+          move(under, [{ transform: 'none' }, { transform: 'scale(.92)' }], { duration: 640 })
+          move(veil, [{ opacity: 0 }, { opacity: 0.5 }], { duration: 640 })
+          move(sheet, [{ transform: 'translate3d(0,100%,0)', opacity: 1 }, { transform: across(0), opacity: 1 }], { duration: 640 })
+          await stay(640)
+        },
+        async dismiss([x, y]) {
+          const options = { duration: 700, easing: 'cubic-bezier(.4,.1,.1,1)' }
+          drag([x, y], [x, 88])
+          move(under, [{ transform: 'scale(.92)' }, { transform: 'none' }], options)
+          move(veil, [{ opacity: 0.5 }, { opacity: 0 }], options)
+          move(sheet, [{ transform: across(0), opacity: 1 }, { transform: 'translate3d(0,100%,0)', opacity: 1 }], options)
+          await stay(options.duration)
+        },
+        // The card shows the top of the phone: the phone slides up to show the foot of its screen, over the buttons.
+        async lower() {
+          const stores = card.querySelector('.stores')
+          low = Math.min(0, stores.offsetTop + 14 - body.offsetTop - screen.offsetTop - size[1] * 0.975)
+          move(body, [{ translate: '0 0' }, { translate: `0 ${low}px` }], { duration: 760, easing: 'cubic-bezier(.45,0,.15,1)' })
+          await stay(760)
+        },
+        raise: (delay) => move(body, [{ translate: `0 ${low}px` }, { translate: '0 0' }], { duration: 760, delay, easing: 'cubic-bezier(.45,0,.15,1)' }),
+        // The app goes back into its icon, and grows out of it again.
+        async close() {
+          const [place, outline] = small()
+          move(app, [whole[0], place], { duration: 520 })
+          move(app, [whole[1], outline], { duration: 340 })
+          move(splash, [{ opacity: 0 }, { opacity: 0, offset: 0.2 }, { opacity: 1, offset: 0.6 }, { opacity: 1 }], { duration: 520, easing: 'linear' })
+          await stay(520)
+        },
+        async open() {
+          await tap([50, 50])
+          const [place, outline] = small()
+          const options = { duration: 600, easing: 'cubic-bezier(.25,.9,.2,1)' }
+          move(app, [place, whole[0]], options)
+          move(app, [outline, whole[1]], options)
+          move(splash, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'linear' })
+          await stay(600)
+        },
+      }
+    }
 
     // The card is measured once per scroll position, not at every move of the mouse.
     let box = null
@@ -89,42 +219,33 @@
     })
     return async (signal) => {
       const [width, height] = [screen.offsetWidth, screen.offsetHeight]
-      const size = width * 0.29
-      const left = (width - size) / 2
-      const top = (height - size) / 2
+      size = [width, height]
+      const side = width * 0.29
+      const left = (width - side) / 2
+      const top = (height - side) / 2
       const holder = icon.parentElement
-      const target = body.offsetTop + screen.offsetTop + top + size / 2
-      const fly = `translateY(${target - holder.offsetTop - icon.offsetHeight / 2}px) scale(${size / icon.offsetWidth})` // read before any write
-      const from = `translate(${left}px,${top}px) scale(${size / width})`
+      const target = body.offsetTop + screen.offsetTop + top + side / 2
+      const fly = `translateY(${target - holder.offsetTop - icon.offsetHeight / 2}px) scale(${side / icon.offsetWidth})` // read before any write
+      const from = `translate(${left}px,${top}px) scale(${side / width})`
       if (app.style.getPropertyValue('--from') !== from) {
         app.style.setProperty('--from', from)
         app.style.setProperty('--crop', `${height - width}px`)
         for (const animation of app.getAnimations()) animation.finish() // on the icon at once, not on its way there
       }
       holder.style.setProperty('--fly', fly)
-      for (const { page } of [home, detail, sheet]) for (const animation of page.getAnimations({ subtree: true })) animation.cancel()
+      const moves = (node, options) => node.getAnimations(options).filter((animation) => !(animation instanceof CSSTransition))
+      for (const animation of [...moves(under, { subtree: true }), ...(sheet ? moves(sheet, { subtree: true }) : [])]) animation.cancel()
+      show(tour.pages[0])
       if (still) return
-      await Promise.all([wait(home.long ? 2000 : 2600, signal), ready])
-      for (;;) {
-        if (home.long) {
-          scroll(home, height)
-          await wait(3300, signal)
-        }
-        // A page opens from the middle, a second one rises from the bottom, then each goes back where it came from.
-        back(home, 0.93, 0.6)
-        grow(detail)
-        await wait(2500, signal)
-        for (const animation of home.long?.getAnimations() ?? []) animation.cancel() // back to its top, out of sight
-        back(detail, 0.91, 0.5)
-        rise(sheet)
-        await wait(2700, signal)
-        back(detail, 0.91, 0.5, true)
-        rise(sheet, true)
-        await wait(1100, signal)
-        back(home, 0.93, 0.6, true)
-        shrink(detail)
-        await wait(1900, signal)
-      }
+      // Left in the middle of the tour, the app closes from where it is.
+      signal.addEventListener('abort', () => {
+        const { translate } = getComputedStyle(body)
+        for (const node of [app, splash, finger, body]) for (const animation of moves(node)) animation.cancel()
+        if (translate !== 'none') move(body, [{ translate }, { translate: '0 0' }], { duration: 400, fill: 'none' })
+      }, { once: true })
+      await Promise.all([wait(500, signal), ready])
+      const ios = actions(signal)
+      for (;;) await tour.play(ios)
     }
   }
 
