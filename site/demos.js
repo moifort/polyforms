@@ -49,7 +49,7 @@
       img.src = src
       return img
     }
-    picture(`screens/${name}-bg.webp`, 'wallpaper', screen)
+    el('i', 'wallpaper', screen)
     const app = el('div', 'launch', screen)
     const view = (n, inCard, whole) => {
       const page = el('div', 'page', app)
