@@ -104,7 +104,7 @@
       holder.style.setProperty('--fly', fly)
       for (const { page } of [home, detail, sheet]) for (const animation of page.getAnimations({ subtree: true })) animation.cancel()
       if (still) return
-      await Promise.all([wait(home.long ? 2300 : 2900, signal), ready])
+      await Promise.all([wait(home.long ? 2000 : 2600, signal), ready])
       for (;;) {
         if (home.long) {
           scroll(home, height)
