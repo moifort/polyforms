@@ -12,7 +12,7 @@
     shuhari: 'The recipe gets better with every attempt.',
     vinarium: 'The wine cellar, tidied bottle by bottle.',
     stats: 'The state of the Mac, live in the menu bar.',
-    'play.soon': 'Coming soon to Google Play',
+    'play.soon': 'Soon on Google Play',
     'on.macfree': 'Mac, free and open source',
     'projects.text': 'Tools, a game and connected objects, all with public code.',
     'p.seestar': 'Images from the Seestar S30 telescope in full screen, on Apple TV, iPad and iPhone.',
