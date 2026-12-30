@@ -164,7 +164,7 @@ h2{font-size:clamp(34px,4.6vw,56px);line-height:1.07}
 @keyframes spin{to{transform:rotate(1turn)}}
 
 /* Minimal Stats: the top right corner of a Mac's screen, which runs on past the card's left edge. */
-.mac{position:absolute;inset:22px 16px -30px -30px;border:7px solid #0a0a0b;border-radius:20px;overflow:hidden;background:radial-gradient(90% 60% at 100% 100%,#f0567f,transparent 72%),radial-gradient(90% 70% at 0% 100%,#8a4be0,transparent 72%),linear-gradient(170deg,#1d2a63,#3c4fae 60%,#6c63d8);box-shadow:0 0 0 1px #8e8e94,0 24px 50px rgb(20 24 34/.3);color:#fff;font-size:12.5px;line-height:16px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;transform:translateY(60%)}
+.mac{position:absolute;inset:42px 38px -30px -30px;border:7px solid #0a0a0b;border-radius:20px;overflow:hidden;background:radial-gradient(90% 60% at 100% 100%,#f0567f,transparent 72%),radial-gradient(90% 70% at 0% 100%,#8a4be0,transparent 72%),linear-gradient(170deg,#1d2a63,#3c4fae 60%,#6c63d8);box-shadow:0 0 0 1px #8e8e94,0 24px 50px rgb(20 24 34/.3);color:#fff;font-size:12.5px;line-height:16px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;transform:translateY(60%)}
 .bar{display:flex;align-items:center;gap:9px;height:29px;padding:0 10px 0 23px;background:rgb(12 16 44/.34)}
 .menus{flex:1;display:flex;flex-wrap:wrap;gap:0 12px;height:29px;line-height:29px;overflow:hidden;text-align:left}
 .menus span:first-child{margin-left:-20px}
@@ -216,6 +216,10 @@ html[lang=en] .flap i{transform:translateY(-20px)}
 /* On a touch screen the buttons over the demo are plain: blurring a moving phone at every frame is costly. */
 @media(hover:none){.live .store{background:rgb(255 255 255/.94);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(hover:hover){.moving.here .mail:hover,.mail:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgb(255 255 255/.18),0 16px 36px rgb(20 24 34/.28)}.mail:hover .post svg{transform:translate(1px,-2px) rotate(-12deg)}a.store:hover,.links a:hover{background:var(--ink);color:#fff}.links a:hover svg{transform:rotate(-10deg) scale(1.15)}.dock a:hover>*{transform:translateY(-8px) scale(1.12)}}
+/* In a narrow card the Mac keeps its frame and its margins, and what its screen shows gets smaller. */
+@media(max-width:359px){.mac>*{zoom:.86}}
+@media(min-width:761px) and (max-width:879px){.mac>*{zoom:.72}}
+@media(min-width:880px) and (max-width:1009px){.mac>*{zoom:.84}}
 @media(max-width:340px){.stores{gap:6px;margin-inline:-18px}.store{gap:6px;padding:0 12px 0 10px;font-size:13px}}
 @media(max-width:760px){
   .app,.app:nth-child(-n+2){grid-column:1/-1;padding-top:48px}
