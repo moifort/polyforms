@@ -15,7 +15,7 @@
     })
 
   // Each phone goes through its app as a finger would. A page is pushed from the right over the last one, a
-  // sheet rises from the bottom, and the app goes back into its icon. A tap or a swipe is [x, y] in % of the screen.
+  // sheet rises from the bottom. A tap or a swipe is [x, y] in % of the screen.
   // Only `transform` and `opacity` move inside the app: the graphics chip does all the work, so a phone keeps up.
   const tours = {
     boukin: {
@@ -38,10 +38,16 @@
         await ios.stay(1100)
         await ios.push('series', [30, 46.7])
         await ios.stay(1300)
-        await ios.close()
-        ios.show('statistics')
-        await ios.stay(350)
-        await ios.open()
+        // Back the way it came, then round to the statistics: the tour never leaves the app.
+        await ios.pop([9.5, 9.5])
+        await ios.stay(500)
+        ios.lower()
+        await ios.pop([9.5, 9.5])
+        await ios.stay(450)
+        await ios.tab('home', [16, 93])
+        ios.raise(250)
+        await ios.stay(1300)
+        await ios.push('statistics', [17, 10])
       },
     },
     vinarium: {
@@ -120,9 +126,6 @@
         if (tabs) move(tabs[key], [{ opacity: key === id ? 1 : 0 }], { duration: 0 })
       }
     }
-    // The app as large as the screen, or as small as its icon: its place, then its outline.
-    const whole = [{ transform: 'none' }, { clipPath: 'inset(0 0 0 0 round 33px)' }]
-    const small = () => [{ transform: app.style.getPropertyValue('--from') }, { clipPath: `inset(0 0 ${app.style.getPropertyValue('--crop')} 0 round 48px)` }]
     const actions = (signal) => {
       const stay = (ms) => wait(ms, signal)
       const at = ([x, y]) => `translate3d(${(x / 100) * size[0]}px,${(y / 100) * size[1]}px,0)`
@@ -164,6 +167,7 @@
           move(pages[id].node, [{ transform: across(0), opacity: 1 }, { transform: across(100), opacity: 1, offset: 0.999 }, { transform: across(100), opacity: 0 }], options)
           move(pages[last].node, [{ transform: across(-30) }, { transform: across(0) }], options)
           move(pages[last].shade, [{ opacity: 0.35 }, { opacity: 0 }], options)
+          if (tabs) move(tabs[id], [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'linear' })
           await stay(options.duration ?? slide.duration)
         },
         async present() {
@@ -188,22 +192,10 @@
           await stay(760)
         },
         raise: (delay) => move(body, [{ translate: `0 ${low}px` }, { translate: '0 0' }], { duration: 760, delay, easing: 'cubic-bezier(.45,0,.15,1)' }),
-        // The app goes back into its icon, and grows out of it again.
-        async close() {
-          const [place, outline] = small()
-          move(app, [whole[0], place], { duration: 520 })
-          move(app, [whole[1], outline], { duration: 340 })
-          move(splash, [{ opacity: 0 }, { opacity: 0, offset: 0.2 }, { opacity: 1, offset: 0.6 }, { opacity: 1 }], { duration: 520, easing: 'linear' })
-          await stay(520)
-        },
-        async open() {
-          await tap([50, 50])
-          const [place, outline] = small()
-          const options = { duration: 600, easing: 'cubic-bezier(.25,.9,.2,1)' }
-          move(app, [place, whole[0]], options)
-          move(app, [outline, whole[1]], options)
-          move(splash, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'linear' })
-          await stay(600)
+        // Another tab comes at once, as on iOS.
+        async tab(id, point) {
+          await tap(point)
+          show(id)
         },
       }
     }
@@ -240,7 +232,7 @@
       // Left in the middle of the tour, the app closes from where it is.
       signal.addEventListener('abort', () => {
         const { translate } = getComputedStyle(body)
-        for (const node of [app, splash, finger, body]) for (const animation of moves(node)) animation.cancel()
+        for (const node of [finger, body]) for (const animation of moves(node)) animation.cancel()
         if (translate !== 'none') move(body, [{ translate }, { translate: '0 0' }], { duration: 400, fill: 'none' })
       }, { once: true })
       await Promise.all([wait(500, signal), ready])
@@ -302,7 +294,7 @@
       let listening = false
       const frame = (time) => {
         if (signal.aborted) return
-        if (listening) draw(time / 1000)
+        if (listening) draw(time / 600)
         requestAnimationFrame(frame)
       }
       requestAnimationFrame(frame)
@@ -320,7 +312,7 @@
         await wait(900, signal)
         pill.classList.add('listens')
         listening = true
-        await wait(3250, signal)
+        await wait(1900, signal)
         pill.classList.replace('listens', 'reviews')
         listening = false
         await wait(1200, signal)
