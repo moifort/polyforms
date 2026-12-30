@@ -1,12 +1,17 @@
 /* San Francisco on Apple devices, Inter elsewhere. */
 @font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+/* While Inter loads, the device's own font is set to Inter's measures: no line moves when Inter comes. */
+@font-face{font-family:"Inter on Roboto";src:local("Roboto"),local("Roboto-Regular");font-weight:100 500;size-adjust:106.9%;ascent-override:90.6%;descent-override:22.6%;line-gap-override:0%}
+@font-face{font-family:"Inter on Roboto";src:local("Roboto Bold"),local("Roboto-Bold");font-weight:600 900;size-adjust:107.7%;ascent-override:90%;descent-override:22.4%;line-gap-override:0%}
+@font-face{font-family:"Inter on Arial";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Helvetica");font-weight:100 500;size-adjust:107.5%;ascent-override:90.1%;descent-override:22.4%;line-gap-override:0%}
+@font-face{font-family:"Inter on Arial";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold");font-weight:600 900;size-adjust:101.3%;ascent-override:95.6%;descent-override:23.8%;line-gap-override:0%}
 :root{color-scheme:light;--ink:#1d1d1f;--soft:#6e6e73;--gray:#f5f5f7;--line:#d2d2d7}
 *{box-sizing:border-box;min-width:0;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
-body{background:#fff;color:var(--ink);font:400 17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",sans-serif;letter-spacing:-.022em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{background:#fff;color:var(--ink);font:400 17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Inter on Roboto","Inter on Arial","Helvetica Neue",sans-serif;letter-spacing:-.022em;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,video{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
-h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Helvetica Neue",sans-serif;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Inter on Roboto","Inter on Arial","Helvetica Neue",sans-serif;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
 :focus-visible{outline:3px solid #0071e3;outline-offset:3px;border-radius:12px}
 main{overflow-x:clip}
 main>section{width:min(1080px,100% - 40px);margin-inline:auto}
@@ -113,10 +118,14 @@ h2{font-size:clamp(34px,4.6vw,56px);line-height:1.07}
 .live .splash{opacity:0;transition:opacity .26s .56s}
 .island{position:absolute;left:50%;top:10px;width:31%;aspect-ratio:3.4;border-radius:20px;translate:-50% 0;background:#000}
 /* The app: its pages one over the other, its tab bar, a sheet over them, then the status bar that nothing moves. */
-.under,.page,.shade{position:absolute;inset:0;border-radius:33px}
-.under{overflow:hidden;transform-origin:50% 40%}
-.page{overflow:hidden;opacity:0;box-shadow:-8px 0 26px rgb(0 0 0/.4)}
-.page:first-child{opacity:1}
+/* Only what rounds its corners on iOS is rounded here, the app under a sheet and the sheet: each rounded
+   cut is one more mask for the graphics chip. A page out of the pile is not painted at all. */
+.under,.page,.shade{position:absolute;inset:0}
+.under,.sheet{border-radius:33px}
+.under,.sheet{overflow:hidden}
+.under{transform-origin:50% 40%}
+.page{opacity:0;visibility:hidden;box-shadow:-8px 0 26px rgb(0 0 0/.4)}
+.page:first-child{opacity:1;visibility:visible}
 .page .full{inset:0;width:100%;height:100%}
 .shade{background:#000;opacity:0}
 .tabbar{left:0;bottom:0;width:100%;opacity:0}
@@ -140,14 +149,17 @@ h2{font-size:clamp(34px,4.6vw,56px);line-height:1.07}
 .line em{padding:0 8px;border-radius:10px;background:rgb(26 107 242/.12);color:#0b4fc2;font-style:normal}
 .line b{font-weight:500}
 .app .text{margin:0;padding:10px 14px;max-width:none;font-size:14px;line-height:21px;white-space:pre-wrap;text-wrap:wrap;opacity:1;color:var(--ink)}
-.text::after{content:"";display:inline-block;width:1.5px;height:1.1em;margin-left:1px;vertical-align:-.17em;background:var(--ink);animation:caret 1s steps(2) infinite}
+.text::after{content:"";display:inline-block;width:1.5px;height:1.1em;margin-left:1px;vertical-align:-.17em;background:var(--ink)}
+/* The caret blinks and the spinner turns only while they are seen: an endless animation keeps a phone awake. */
+.live .text::after{animation:caret 1s steps(2) infinite}
 @keyframes caret{50%{opacity:0}}
 .pill{position:absolute;left:50%;bottom:12px;display:grid;place-items:center;width:122px;height:42px;margin-left:-61px;border-radius:21px;background:rgb(248 248 251/.96);box-shadow:0 0 0 .5px rgb(0 0 0/.14),0 8px 26px rgb(30 40 80/.2),inset 0 1px 0 #fff;opacity:0;transform:translateY(10px) scale(.85);transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .25s}
 .pill.listens,.pill.reviews{opacity:1;transform:none}
 .pill>*{grid-area:1/1;opacity:0;transition:opacity .2s}
 .pill canvas{width:94px;height:34px}
 .pill.listens canvas,.pill.reviews .spinner{opacity:1}
-.spinner{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);border-left-color:transparent;animation:spin .8s linear infinite}
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);border-left-color:transparent}
+.reviews .spinner{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
 
 /* Minimal Stats: the top right corner of a Mac's screen, which runs on past the card's left edge. */

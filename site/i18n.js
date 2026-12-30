@@ -50,9 +50,10 @@
     try { localStorage.setItem('lang', next) } catch {}
   })
 
-  // The glass moves only while it is on screen, and never when motion is reduced.
+  // The glass moves only while it is on screen, and never when motion is reduced or data is to be saved:
+  // its still picture then stays in place.
   const video = document.querySelector('.mark')
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if (!calm && !navigator.connection?.saveData)
     new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) video.play().catch(() => {})
       else video.pause()

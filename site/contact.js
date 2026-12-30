@@ -29,27 +29,31 @@
     const flight = envelope.querySelector('.flight')
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
     let away = false
+    let seen = false
+    // Out of sight the envelope is shut and its letter still: nothing moves where no one looks.
+    const settle = () => {
+      section.classList.toggle('here', seen)
+      envelope.classList.toggle('open', seen)
+    }
     section.classList.add('moving')
     new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio >= 0.35) {
-        section.classList.add('here')
-        if (!away) envelope.classList.add('open')
-      } else if (!entry.isIntersecting && !away) {
-        section.classList.remove('here')
-        envelope.classList.remove('open')
-      }
+      if (entry.intersectionRatio >= 0.35) seen = true
+      else if (!entry.isIntersecting) seen = false
+      else return
+      if (!away) settle()
     }, { threshold: [0, 0.35] }).observe(section)
 
     const part = (name) => envelope.querySelector(name)
     const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value))
     const smooth = (value) => { const t = clamp(value); return t * t * (3 - 2 * t) }
 
-    // Plays a movement: `frame` gives the styles at a time in ms, one sample every 60th of a second.
-    const play = (element, duration, frame, delay = 0) => {
+    // A movement: `frame` gives the styles at a time in ms, one sample every 60th of a second.
+    const sample = (duration, frame) => {
       const count = Math.ceil(duration / 16.7)
-      const frames = Array.from({ length: count + 1 }, (_, i) => frame((i / count) * duration))
-      return element.animate(frames, { duration, delay, fill: 'both' })
+      return Array.from({ length: count + 1 }, (_, i) => frame((i / count) * duration))
     }
+    const play = (element, duration, frame, delay = 0) =>
+      element.animate(Array.isArray(frame) ? frame : sample(duration, frame), { duration, delay, fill: 'both' })
 
     // A fall from 1 to 0 in `time` ms, then rebounds, each [height, time].
     const fall = (time, ...rebounds) => (t) => {
@@ -114,6 +118,7 @@
 
     const send = async () => {
       away = true
+      const clicked = performance.now()
       close()
       const { left, top, width } = envelope.getBoundingClientRect()
       const points = fly(width, innerWidth - left - width / 2, -top - width / 3)
@@ -121,7 +126,10 @@
       const crouch = 230
       const at = (t) => points.find((point) => point.time * pace >= t) ?? points.at(-1)
 
-      const attitude = (t) => {
+      // Asked for by the envelope, its light, its shadow and its four copies: worked out once per instant.
+      const poses = new Map()
+      const attitude = (t) => poses.get(t) ?? poses.set(t, stance(t)).get(t)
+      const stance = (t) => {
         const point = at(t - crouch)
         const { heading, free } = point
         // It sits back before the jump, and lets go of that pose in the first moments of the flight.
@@ -148,24 +156,31 @@
         const hit = blow(t, LANDED) * 0.5 + blow(t, SHUT)
         return { transform: `translateY(${hit * 2.4}%) scale(${1 + hit * 0.022},${1 - hit * 0.045})` }
       })
-      await wait(CLOSED)
-      const gone = play(flight, total, pose)
-      play(part('.light'), total, (t) => {
+      // The flight is worked out while the envelope closes, which the browser plays by itself: when it
+      // takes off, every frame is ready, and none is late on a slow device.
+      await wait(120)
+      const path = sample(total, pose)
+      const light = sample(total, (t) => {
         const { turn, tilt } = attitude(t)
         return { opacity: 0.05 * (1 - Math.cos((turn * Math.PI) / 180)) + 0.0014 * Math.abs(tilt) }
       })
       // Its shadow stays on the ground: it follows, spreads and fades as the envelope climbs.
-      play(part('.ground'), total, (t) => {
+      const shadow = sample(total, (t) => {
         const { x, y } = attitude(t)
         const height = Math.max(0, -y / width)
         return { transform: `translateX(${x}px) scale(${1 + height * 0.5},${1 + height * 0.3})`, opacity: clamp(1 - height * 1.25) ** 2 }
       })
       // A few faint copies a few ms late: the blur of a fast object.
-      const ghosts = [0.3, 0.22, 0.15, 0.08].map((opacity, i) => {
+      const blur = [0.3, 0.22, 0.15, 0.08].map((opacity) => path.map((frame, i) => ({ ...frame, opacity: opacity * smooth(((i / (path.length - 1)) * total - crouch) / 200) })))
+      await wait(CLOSED - (performance.now() - clicked))
+      const gone = play(flight, total, path)
+      play(part('.light'), total, light)
+      play(part('.ground'), total, shadow)
+      const ghosts = blur.map((frames, i) => {
         const ghost = document.createElement('i')
         ghost.className = 'ghost'
         flight.before(ghost)
-        play(ghost, total, (t) => ({ ...pose(t), opacity: opacity * smooth((t - crouch) / 200) }), 8 * (i + 1))
+        play(ghost, total, frames, 8 * (i + 1))
         return ghost
       })
 
@@ -185,7 +200,7 @@
       }).finished
       for (const animation of envelope.getAnimations({ subtree: true })) if (!(animation instanceof CSSTransition)) animation.cancel()
       away = false
-      if (section.classList.contains('here')) envelope.classList.add('open')
+      settle()
     }
     for (const link of [envelope, mail])
       link.addEventListener('click', (event) => {

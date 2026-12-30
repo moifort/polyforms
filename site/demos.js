@@ -8,10 +8,17 @@
     parent?.append(node)
     return node
   }
+  // A wait that ends takes its listener away: a demo left running for minutes keeps none of them.
   const wait = (ms, signal) =>
     new Promise((resolve, reject) => {
-      const timer = setTimeout(resolve, ms)
-      signal.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason) }, { once: true })
+      const stop = () => { clearTimeout(timer); reject(signal.reason) }
+      const timer = setTimeout(() => { signal.removeEventListener('abort', stop); resolve() }, ms)
+      signal.addEventListener('abort', stop, { once: true })
+    })
+  // The time at the next frame.
+  const nextFrame = (signal) =>
+    new Promise((resolve, reject) => {
+      requestAnimationFrame((time) => (signal.aborted ? reject(signal.reason) : resolve(time)))
     })
 
   // Each phone goes through its app as a finger would. A page is pushed from the right over the last one, a
@@ -29,8 +36,8 @@
         ios.show('home') // out of sight, under the player
         await ios.dismiss([50, 18])
         await ios.stay(600)
-        await ios.lower() // down to the tab bar
-        await ios.stay(120)
+        ios.lower() // down to the tab bar
+        await ios.stay(880)
         await ios.push('library', [33, 93])
         await ios.stay(800)
         ios.raise(310)
@@ -118,9 +125,12 @@
     const slide = { duration: 540, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'both' }
     const move = (node, frames, options) => node.animate(frames, { ...slide, ...options })
     const across = (part) => `translate3d(${part}%,0,0)`
+    // A page is painted only while it is in the pile: the others cost the graphics chip no memory.
+    const paint = (node, on) => { node.style.visibility = on ? 'visible' : 'hidden' }
     const show = (id) => {
       stack.splice(0, stack.length, id)
       for (const key of tour.pages) {
+        paint(pages[key].node, key === id)
         move(pages[key].node, [{ transform: across(0), opacity: key === id ? 1 : 0 }], { duration: 0 })
         move(pages[key].shade, [{ opacity: 0 }], { duration: 0 })
         if (tabs) move(tabs[key], [{ opacity: key === id ? 1 : 0 }], { duration: 0 })
@@ -148,6 +158,7 @@
         show,
         // The page behind goes a third of the way out, darker, as in every iOS navigation.
         async push(id, point) {
+          paint(pages[id].node, true) // before the tap: it is drawn by the time it slides in
           await tap(point)
           const last = stack.at(-1)
           move(pages[last].node, [{ transform: across(0) }, { transform: across(-30) }])
@@ -169,8 +180,10 @@
           move(pages[last].shade, [{ opacity: 0.35 }, { opacity: 0 }], options)
           if (tabs) move(tabs[id], [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'linear' })
           await stay(options.duration ?? slide.duration)
+          paint(pages[id].node, false)
         },
         async present() {
+          paint(sheet, true)
           move(under, [{ transform: 'none' }, { transform: 'scale(.92)' }], { duration: 640 })
           move(veil, [{ opacity: 0 }, { opacity: 0.5 }], { duration: 640 })
           move(sheet, [{ transform: 'translate3d(0,100%,0)', opacity: 1 }, { transform: across(0), opacity: 1 }], { duration: 640 })
@@ -183,13 +196,13 @@
           move(veil, [{ opacity: 0.5 }, { opacity: 0 }], options)
           move(sheet, [{ transform: across(0), opacity: 1 }, { transform: 'translate3d(0,100%,0)', opacity: 1 }], options)
           await stay(options.duration)
+          paint(sheet, false)
         },
         // The card shows the top of the phone: the phone slides up to show the foot of its screen, over the buttons.
-        async lower() {
+        lower() {
           const stores = card.querySelector('.stores')
           low = Math.min(0, stores.offsetTop + 14 - body.offsetTop - screen.offsetTop - size[1] * 0.975)
           move(body, [{ translate: '0 0' }, { translate: `0 ${low}px` }], { duration: 760, easing: 'cubic-bezier(.45,0,.15,1)' })
-          await stay(760)
         },
         raise: (delay) => move(body, [{ translate: `0 ${low}px` }, { translate: '0 0' }], { duration: 760, delay, easing: 'cubic-bezier(.45,0,.15,1)' }),
         // Another tab comes at once, as on iOS.
@@ -228,6 +241,7 @@
       const moves = (node, options) => node.getAnimations(options).filter((animation) => !(animation instanceof CSSTransition))
       for (const animation of [...moves(under, { subtree: true }), ...(sheet ? moves(sheet, { subtree: true }) : [])]) animation.cancel()
       show(tour.pages[0])
+      if (sheet) paint(sheet, false)
       if (still) return
       // Left in the middle of the tour, the app closes from where it is.
       signal.addEventListener('abort', () => {
@@ -317,9 +331,11 @@
         listening = false
         await wait(1200, signal)
         pill.classList.remove('reviews')
-        for (let i = 1; i <= words.text.length; i += 1) {
-          text.textContent = written + words.text.slice(0, i)
-          await wait(16, signal)
+        // A letter every 16 ms by the clock, written once per frame: a slow frame is caught up, not added.
+        const start = await nextFrame(signal)
+        for (let shown = 0; shown < words.text.length; ) {
+          const count = Math.min(words.text.length, 1 + Math.floor(((await nextFrame(signal)) - start) / 16))
+          if (count > shown) text.textContent = written + words.text.slice(0, (shown = count))
         }
         await wait(2800, signal)
       }
@@ -408,6 +424,8 @@
       figures.forEach((figure, i) => { values[i].textContent = figure })
       ;[0.52, 0.2, 0.06].forEach((share, i) => { tasks[i].textContent = `${(now * share).toFixed(1)}%` })
     }
+    // Drawn once ahead: a canvas gets its surface at its first stroke, which is too late once the Mac is coming in.
+    show()
     return async (signal) => {
       const names = document.documentElement.lang === 'en' ? ['Go', 'Window', 'Help'] : ['Aller', 'Fenêtre', 'Aide']
       names.forEach((name, i) => { menus[i].textContent = name })
@@ -421,6 +439,7 @@
           show()
         }
       })()
+      live.catch(() => {}) // left before the panel opens, it ends with the rest
       // The pointer goes to the four charts and clicks: the panel opens under them.
       await wait(800, signal)
       mac.classList.add('aims')
@@ -462,6 +481,18 @@
       if (isIntersecting) { prepare(target); near.unobserve(target) }
   }, { rootMargin: '500px' })
   for (const card of cards) near.observe(card)
+  // And one at a time while the page rests, once it has loaded: none is then built in the middle of a scroll.
+  // Not on a connection that asks to save data, where a screen is fetched only if its card is reached.
+  const rest = window.requestIdleCallback ?? ((task) => setTimeout(task, 250))
+  const ahead = () => {
+    const card = cards.find((card) => !card.play)
+    if (!card) return
+    prepare(card)
+    near.unobserve(card)
+    rest(ahead, { timeout: 1500 })
+  }
+  const link = navigator.connection
+  if (!link?.saveData && !/2g/.test(link?.effectiveType ?? '')) addEventListener('load', () => setTimeout(() => rest(ahead, { timeout: 1500 }), 700))
 
   if (matchMedia('(hover: hover)').matches)
     for (const card of cards) {

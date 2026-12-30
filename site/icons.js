@@ -199,25 +199,40 @@
     frame()
   }
 
-  if (!still && matchMedia('(hover: hover)').matches)
+  if (!still && matchMedia('(hover: hover)').matches) {
+    const builds = []
     for (const link of document.querySelectorAll('.dock a')) {
       const img = link.querySelector('img')
       const name = img.getAttribute('src').match(/(\w+)\.webp$/)[1]
       let svg = null
       let draw = null
+      const build = () => {
+        if (svg) return
+        const sheet = (kind, content, style = '') => `<svg class="act ${kind} ${name}" viewBox="0 0 100 100" aria-hidden="true"${style}>${content}</svg>`
+        link.insertAdjacentHTML('beforeend', sheet('in', scenes[name], ` style="-webkit-mask-image:url(${img.src});mask-image:url(${img.src})"`) + (outside[name] ? sheet('out', outside[name]) : ''))
+        svg = link.querySelector('.act')
+        draw = draws[name]?.(svg)
+        svg.addEventListener('animationend', (event) => { if (event.target === svg) link.classList.remove('plays') })
+        svg.getBoundingClientRect()
+      }
+      builds.push(build)
       link.addEventListener('pointerenter', () => {
         if (link.classList.contains('plays')) return
-        if (!svg) {
-          // Drawn at the first visit only.
-          const sheet = (kind, content, style = '') => `<svg class="act ${kind} ${name}" viewBox="0 0 100 100" aria-hidden="true"${style}>${content}</svg>`
-          link.insertAdjacentHTML('beforeend', sheet('in', scenes[name], ` style="-webkit-mask-image:url(${img.src});mask-image:url(${img.src})"`) + (outside[name] ? sheet('out', outside[name]) : ''))
-          svg = link.querySelector('.act')
-          draw = draws[name]?.(svg)
-          svg.addEventListener('animationend', (event) => { if (event.target === svg) link.classList.remove('plays') })
-          svg.getBoundingClientRect()
-        }
+        build()
         link.classList.add('plays')
         if (draw) follow(link, svg, draw)
       })
     }
+    // Drawn one by one in idle moments, so that the first visit starts as fast as the next ones.
+    const rest = window.requestIdleCallback ?? ((task) => setTimeout(task, 300))
+    const ahead = () => {
+      const build = builds.shift()
+      if (!build) return
+      build()
+      rest(ahead)
+    }
+    const later = () => setTimeout(() => rest(ahead), 1500)
+    if (document.readyState === 'complete') later()
+    else addEventListener('load', later)
+  }
 }

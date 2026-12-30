@@ -19,6 +19,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" as="image" href="logo.webp" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -37,7 +38,7 @@
   <section class="hero">
     <h1>Polyforms</h1>
     <p data-i18n="hero.text">Des applications simples pour iPhone, Android et Mac.</p>
-    <div class="burst"><video class="mark" poster="logo.webp" width="1200" height="900" muted loop playsinline aria-label="Six pièces de verre qui forment la lettre P" data-i18n-aria="hero.alt"><source src="logo-phone.mp4" type="video/mp4" media="(max-width:480px)"><source src="logo.mp4" type="video/mp4"></video></div>
+    <div class="burst"><video class="mark" poster="logo.webp" width="1200" height="900" muted loop playsinline aria-label="Six pièces de verre qui forment la lettre P" data-i18n-aria="hero.alt"><source src="logo.mp4" type="video/mp4" media="(min-width:481px)"><source src="logo-phone.mp4" type="video/mp4"></video></div>
     <div class="dock glass">
       <a href="https://boukin.polyforms.co/" aria-label="Boukin"><img src="icons/boukin.webp" alt="" width="64" height="64"></a>
       <a href="https://vinarium.polyforms.co/" aria-label="Vinarium"><img src="icons/vinarium.webp" alt="" width="64" height="64"></a>
