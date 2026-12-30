@@ -128,7 +128,7 @@
     }
   }
 
-  // Dictate as on the Mac: control is held, the pill listens, then the clean sentence lands at the cursor.
+  // Dictate as on the Mac: the pill listens, then the clean sentence lands at the cursor.
   const mail = {
     fr: { title: 'Nouveau message', to: 'À :', subject: 'Objet :', topic: 'Les toupies', hello: 'Bonjour Arthur,', text: 'Je voulais te dire que les toupies sont arrivées. On peut les essayer samedi si tu veux.' },
     en: { title: 'New message', to: 'To:', subject: 'Subject:', topic: 'The spinning tops', hello: 'Hi Arthur,', text: 'I wanted to tell you that the spinning tops are here. We can try them on Saturday if you like.' },
@@ -139,13 +139,11 @@
     stage.innerHTML = `<div class="scene voice"></div>
       <div class="compose"><div class="title"><i></i><i></i><i></i><span></span></div>
         <div class="line"><span></span><em>Arthur G.</em></div><div class="line"><span></span><b></b></div>
-        <p class="text"></p><div class="pill"><canvas width="188" height="68"></canvas><i class="spinner"></i></div></div>
-      <div class="key"><span>⌃</span><span>control</span></div>`
+        <p class="text"></p><div class="pill"><canvas width="188" height="68"></canvas><i class="spinner"></i></div></div>`
     const [title, to, subject] = stage.querySelectorAll('.compose span')
     const topic = stage.querySelector('.compose b')
     const text = stage.querySelector('.text')
     const pill = stage.querySelector('.pill')
-    const key = stage.querySelector('.key')
     const canvas = stage.querySelector('canvas')
     const ink = canvas.getContext('2d')
     const { width, height } = canvas
@@ -196,16 +194,12 @@
         const written = `${words.hello}\n\n`
         text.textContent = still ? written + words.text : written
         pill.className = 'pill'
-        key.className = 'key'
         listening = false
         if (still) return
         await wait(900, signal)
-        key.classList.add('held')
         pill.classList.add('listens')
         listening = true
-        await wait(3000, signal)
-        key.classList.remove('held')
-        await wait(250, signal)
+        await wait(3250, signal)
         pill.classList.replace('listens', 'reviews')
         listening = false
         await wait(1200, signal)
@@ -224,7 +218,7 @@
     const icon = (path) => `<svg viewBox="0 0 16 16" aria-hidden="true">${path}</svg>`
     const row = (path, name) => `<div class="row">${icon(path)}<span>${name}</span><b></b></div>`
     stage.innerHTML = `<div class="mac"><div class="bar">
-        <span class="menus"><svg class="apple"><use href="#apple"/></svg><b>Finder</b><span></span><span></span><span></span></span>
+        <span class="menus"><span></span><span></span><span></span></span>
         <span class="widgets">${[36, 36, 9, 22].map((w) => `<canvas width="${w * 2}" height="44" style="width:${w}px"></canvas>`).join('')}</span>
         <svg class="battery" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.4" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><path d="M24 4v4c.9-.3 1.5-1.1 1.5-2S24.9 4.3 24 4Z" fill="currentColor" opacity=".5"/></svg>
         <time>9:41</time></div>
@@ -302,7 +296,7 @@
       ;[0.52, 0.2, 0.06].forEach((share, i) => { tasks[i].textContent = `${(now * share).toFixed(1)}%` })
     }
     return async (signal) => {
-      const names = document.documentElement.lang === 'en' ? ['File', 'Edit', 'View'] : ['Fichier', 'Édition', 'Présentation']
+      const names = document.documentElement.lang === 'en' ? ['Go', 'Window', 'Help'] : ['Aller', 'Fenêtre', 'Aide']
       names.forEach((name, i) => { menus[i].textContent = name })
       mac.className = still ? 'mac open' : 'mac'
       show()
