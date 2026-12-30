@@ -35,6 +35,46 @@ h1{font-size:clamp(52px,8.4vw,104px);line-height:1;letter-spacing:-.045em}
 .burst::after{content:"";height:calc(168% + 2px);background:linear-gradient(90deg,#fff,#fff0 14% 86%,#fff),linear-gradient(#fff,#fff0 12% 88%,#fff)}
 .dock{display:flex;gap:clamp(8px,1.6vw,16px);padding:clamp(10px,1.4vw,14px);border-radius:clamp(26px,3vw,32px)}
 .dock img{width:clamp(46px,6.4vw,64px);height:auto;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+/* The scene an icon plays under the mouse: icons.js draws it and turns .plays on. */
+.dock a{position:relative}
+.scene{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.scene *{transform-box:view-box}
+.plays .scene{animation:scene var(--t,2.6s) linear both}
+@keyframes scene{0%{opacity:0}5%,92%{opacity:1}to{opacity:0}}
+.boukin{--t:2.1s}
+.leaf{transform-origin:51px 46px}
+.plays .leaf{animation:leaf .7s cubic-bezier(.45,0,.3,1) calc(var(--i)*.3s + .1s) both}
+@keyframes leaf{25%{transform:scaleX(.62) skewY(-9deg);filter:brightness(.9)}50%{transform:scaleX(.02) skewY(-14deg);filter:brightness(.8)}75%{transform:scaleX(-.62) skewY(9deg);filter:brightness(.9)}to{transform:scaleX(-1)}}
+.vinarium{--t:3s}
+.plays .bottle{animation:bottle 3s cubic-bezier(.4,0,.3,1) both}
+@keyframes bottle{0%,78%,to{transform:translate(-30px,-36px) rotate(-18deg);opacity:0}16%,60%{transform:rotate(-62deg);opacity:1}}
+.stream{transform-origin:58px 20px;transform:scaleY(0)}
+.plays .stream{animation:stream 3s linear both}
+@keyframes stream{0%,17%{transform:scaleY(0);opacity:1}23%,56%{transform:scaleY(1);opacity:1}61%,to{transform:scaleY(1);opacity:0}}
+.plays .wine{animation:wine 3s cubic-bezier(.3,0,.4,1) both}
+@keyframes wine{0%,21%{transform:translateY(34px)}60%{transform:none}68%{transform:rotate(3deg)}76%{transform:rotate(-2deg)}84%,to{transform:none}}
+.shuhari{--t:2.6s}
+.rod{transform-origin:51px 18px;transform:translateY(-80px)}
+.plays .rod{animation:rod 2.6s ease-in-out both}
+@keyframes rod{0%,to{transform:translateY(-80px)}14%,84%{transform:none}24%,48%,72%{transform:rotate(-10deg)}36%,60%{transform:rotate(9deg)}}
+.swirl{transform-origin:51px 54px;opacity:0}
+.plays .swirl{animation:swirl 2.6s ease-in-out both}
+@keyframes swirl{0%,14%,84%,to{opacity:0}24%,48%,72%{opacity:.8;transform:scaleX(.5) translateX(-4px)}36%,60%{opacity:.8;transform:scaleX(1) translateX(3px)}}
+.bubble{opacity:0}
+.plays .bubble{animation:bubble .9s ease-out calc(var(--i)*.24s + .45s) 2 both}
+@keyframes bubble{0%{opacity:0}25%{opacity:.85}to{opacity:0;transform:translateY(-17px)}}
+.stats{--t:3s}
+.pie{transform-origin:50px 50px}
+.plays .pie{animation:pie 3s cubic-bezier(.3,0,.3,1) both}
+@keyframes pie{0%{opacity:0;transform:scale(.6)}6%,26%{opacity:1;transform:none}34%,to{opacity:0;transform:scale(.5)}}
+.plays .wedge{animation:wedge 3s cubic-bezier(.3,0,.3,1) both}
+@keyframes wedge{0%,5%{stroke-dasharray:0 70}20%,to{stroke-dasharray:44 70}}
+.bar{transform-origin:50px 76px;transform:scaleY(0)}
+.plays .bar{animation:bar 3s cubic-bezier(.3,1.3,.5,1) calc(var(--i)*70ms) both}
+@keyframes bar{0%,29%{transform:scaleY(0);opacity:1}42%,54%{transform:none;opacity:1}62%,to{transform:none;opacity:0}}
+.curve{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.plays .curve{animation:curve 3s cubic-bezier(.4,0,.2,1) both}
+@keyframes curve{0%,60%{stroke-dashoffset:1;opacity:0}61%{stroke-dashoffset:1;opacity:1}86%,to{stroke-dashoffset:0;opacity:1}}
 
 h2{font-size:clamp(34px,4.6vw,56px);line-height:1.07}
 #apps{padding-top:clamp(96px,13vw,170px)}
@@ -202,7 +242,7 @@ html[lang=en] .flap i{transform:translateY(-20px)}
 
 /* On a touch screen the buttons over the demo are plain: blurring a moving phone at every frame is costly. */
 @media(hover:none){.live .store{background:rgb(255 255 255/.94);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media(hover:hover){.open:hover .letter{transform:translateY(-49%);transition-delay:0s}a.store:hover,.links a:hover{background:var(--ink);color:#fff}.links a:hover svg{transform:rotate(-10deg) scale(1.15)}.dock a:hover img{transform:translateY(-8px) scale(1.12)}}
+@media(hover:hover){.open:hover .letter{transform:translateY(-49%);transition-delay:0s}a.store:hover,.links a:hover{background:var(--ink);color:#fff}.links a:hover svg{transform:rotate(-10deg) scale(1.15)}.dock a:hover>*{transform:translateY(-8px) scale(1.12)}}
 @media(max-width:340px){.stores{gap:6px;margin-inline:-18px}.store{gap:6px;padding:0 12px 0 10px;font-size:13px}}
 @media(max-width:760px){
   .app,.app:nth-child(-n+2){grid-column:1/-1;padding-top:48px}
