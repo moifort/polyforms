@@ -35,6 +35,9 @@
     play(card, [{ transform: rest }, { transform: `${rest} scale(.34)` }])
     play(page, [{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], false, { easing: 'linear' })
   }
+  // A page longer than the screen, scrolled to its foot under the status bar.
+  const scroll = ({ long }, height) =>
+    play(long, [{ transform: rest }, { transform: `translate3d(0,calc(${height}px - 100%),0)` }], false, { duration: 1700, easing: 'cubic-bezier(.45,0,.15,1)' })
   const rise = ({ page }, reverse) => play(page, [{ transform: 'translate3d(0,101%,0)' }, { transform: rest }], reverse)
 
   // The card's icon flies to the phone's home screen, then grows into the app, as on iOS.
@@ -59,6 +62,15 @@
       return { page, card, full, shade: el('i', 'shade', page) }
     }
     const [home, detail, sheet] = [view(1, false, true), view(2, true, true), view(3, true, false)]
+    // Boukin's first page is a long capture without its status bar, which stays in place above it.
+    if (name === 'boukin') {
+      const frame = el('div', 'full frame', home.page)
+      home.long = home.full
+      home.long.className = 'long'
+      frame.append(home.long)
+      picture(`screens/${name}-bar.webp`, 'status', frame)
+      home.page.append(home.shade)
+    }
     detail.page.classList.add('unseen')
     sheet.page.classList.add('below')
     picture(icon.src, 'splash', app)
@@ -92,12 +104,17 @@
       holder.style.setProperty('--fly', fly)
       for (const { page } of [home, detail, sheet]) for (const animation of page.getAnimations({ subtree: true })) animation.cancel()
       if (still) return
-      await Promise.all([wait(2900, signal), ready])
+      await Promise.all([wait(home.long ? 2300 : 2900, signal), ready])
       for (;;) {
+        if (home.long) {
+          scroll(home, height)
+          await wait(3300, signal)
+        }
         // A page opens from the middle, a second one rises from the bottom, then each goes back where it came from.
         back(home, 0.93, 0.6)
         grow(detail)
         await wait(2500, signal)
+        for (const animation of home.long?.getAnimations() ?? []) animation.cancel() // back to its top, out of sight
         back(detail, 0.91, 0.5)
         rise(sheet)
         await wait(2700, signal)
