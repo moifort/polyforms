@@ -23,8 +23,6 @@
     'p.fan': 'CREATE ceiling fans in the Home app, without the cloud.',
     'p.audible': 'A TypeScript client for the Audible library and catalogue.',
     'p.kindle': 'A TypeScript client that reads a Kindle library.',
-    'legal.owner': 'Polyforms is the trade name of Thibaut Mottet, a sole trader (EI) registered in France, publisher of this site.',
-    'legal.host': 'Hosted by GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States. No cookies, no analytics.',
   }
   const root = document.documentElement
   const button = document.getElementById('lang')
@@ -39,7 +37,6 @@
     for (const [el, key, fr] of texts) el.textContent = english ? en[key] : fr
     for (const [el, key, fr] of labels) el.ariaLabel = english ? en[key] : fr
     description.content = english ? en['meta.description'] : frenchDescription
-    button.textContent = english ? 'FR' : 'EN'
     button.lang = english ? 'fr' : 'en'
     button.setAttribute('aria-label', english ? 'Passer en français' : 'Switch to English')
   }
@@ -48,9 +45,17 @@
   try { saved = localStorage.getItem('lang') } catch {}
   show(saved ?? (navigator.language.startsWith('fr') ? 'fr' : 'en'))
 
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   button.addEventListener('click', () => {
     const next = root.lang === 'fr' ? 'en' : 'fr'
-    show(next)
+    show(next) // the button's own letters turn over with the language, in style.css
+    // The texts on screen come in one after the other, from top to bottom.
+    if (!calm)
+      for (const [el] of texts) {
+        const { top, bottom, height } = el.getBoundingClientRect()
+        if (height && bottom > 0 && top < innerHeight)
+          el.animate([{ opacity: 0, transform: 'translateY(.5em)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: (top / innerHeight) * 180, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })
+      }
     try { localStorage.setItem('lang', next) } catch {}
   })
 
