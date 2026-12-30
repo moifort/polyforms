@@ -14,13 +14,39 @@
       signal.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason) }, { once: true })
     })
 
+  // A page of the app opens as on iOS: it grows from the middle, or rises from the bottom over the last one.
+  const slide = { duration: 720, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'both' }
+  const clip = (top, radius, bottom = top) => ({ clipPath: `inset(${top}% 0% ${bottom}% 0% round ${radius}px)` })
+  // The page left behind shrinks around the island, so the one drawn on its capture stays under the phone's.
+  const back = (page, scale, light, reverse) => {
+    const steps = [{ transform: 'none', filter: 'brightness(1)', ...clip(0, 33) }, { transform: `scale(${scale})`, filter: `brightness(${light})`, ...clip(0, 38) }]
+    for (const step of steps) step.transformOrigin = '50% 3.7%'
+    page.animate(reverse ? steps.reverse() : steps, slide)
+  }
+  // The top of the growing page, with its status bar, shows only once it is in place.
+  const grow = (page) => {
+    page.animate([{ transform: 'scale(.34)', transformOrigin: '50% 50%' }, { transform: 'none', transformOrigin: '50% 50%' }], slide)
+    page.animate([clip(20, 64), { ...clip(7, 36, 0), offset: 0.45 }, clip(0, 33)], { ...slide, easing: 'linear' })
+    page.animate([{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1 }], { ...slide, easing: 'linear' })
+  }
+  const shrink = (page) => {
+    page.animate([{ transform: 'none', transformOrigin: '50% 50%' }, { transform: 'scale(.34)', transformOrigin: '50% 50%' }], slide)
+    page.animate([clip(0, 33), { ...clip(7, 36, 0), offset: 0.08 }, { ...clip(20, 64), offset: 0.5 }, clip(20, 64)], { ...slide, easing: 'linear' })
+    page.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], { ...slide, easing: 'linear' })
+  }
+  // The sheet stops under the status bar.
+  const rise = (page, reverse) => {
+    const shape = { opacity: 1, clipPath: 'inset(6.7% 0% 0% 0% round 24px 24px 33px 33px)' }
+    const steps = [{ transform: 'translateY(95%)', ...shape }, { transform: 'none', ...shape }]
+    page.animate(reverse ? steps.reverse() : steps, slide)
+  }
+
   // The card's icon flies to the phone's home screen, then grows into the app, as on iOS.
   const phone = (card, stage, name) => {
     const icon = card.querySelector('.icon img')
     const body = el('div', 'phone', stage)
     const screen = el('div', 'screen', body)
     el('img', 'wallpaper', screen).src = icon.src
-    el('i', 'island', screen)
     const app = el('div', 'launch', screen)
     const shots = [1, 2, 3].map((n) => {
       const shot = el('img', 'shot', app)
@@ -29,6 +55,7 @@
       return shot
     })
     el('img', 'splash', app).src = icon.src
+    el('i', 'island', screen)
 
     card.addEventListener('pointermove', (event) => {
       const box = card.getBoundingClientRect()
@@ -44,16 +71,24 @@
       app.style.setProperty('--crop', `${screen.offsetHeight - screen.offsetWidth}px`)
       const target = body.offsetTop + screen.offsetTop + top + size / 2
       holder.style.setProperty('--fly', `translateY(${target - holder.offsetTop - icon.offsetHeight / 2}px) scale(${size / icon.offsetWidth})`)
-      for (const [i, shot] of shots.entries()) shot.className = i ? 'shot' : 'shot now'
+      const [home, detail, sheet] = shots
+      for (const shot of shots) for (const animation of shot.getAnimations()) animation.cancel()
       if (still) return
-      await wait(3000, signal)
-      for (let i = 1; ; i += 1) {
-        const [last, next] = [shots[(i - 1) % 3], shots[i % 3]]
-        for (const shot of shots) if (shot !== last) shot.className = 'shot'
-        next.offsetWidth // the next screen starts from the right edge
-        last.className = 'shot before'
-        next.className = 'shot now'
-        await wait(2100, signal)
+      await wait(2900, signal)
+      for (;;) {
+        // A page opens from the middle, a second one rises from the bottom, then each goes back where it came from.
+        back(home, 0.93, 0.4)
+        grow(detail)
+        await wait(2500, signal)
+        back(detail, 0.91, 0.5)
+        rise(sheet)
+        await wait(2700, signal)
+        back(detail, 0.91, 0.5, true)
+        rise(sheet, true)
+        await wait(1100, signal)
+        back(home, 0.93, 0.4, true)
+        shrink(detail)
+        await wait(1900, signal)
       }
     }
   }
