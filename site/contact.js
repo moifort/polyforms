@@ -1,19 +1,19 @@
-// The contact button: on a click its envelope sits back, leaps out of the button and is gone in half a
+// The contact button, in the footer: on a click its envelope sits back, leaps out of the button and is gone in half a
 // second, the mail app opens, and another envelope drops into its place.
 {
-  const section = document.getElementById('contact')
-  const mail = section.querySelector('.mail')
+  const footer = document.getElementById('contact')
+  const mail = footer.querySelector('.mail')
   const post = mail.querySelector('.post')
   const button = document.getElementById('lang')
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   if (!still) {
-    // The button rises when the section arrives.
-    section.classList.add('moving')
+    // The button rises when the footer arrives.
+    footer.classList.add('moving')
     new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio >= 0.6) section.classList.add('here')
-      else if (!entry.isIntersecting) section.classList.remove('here')
-    }, { threshold: [0, 0.6] }).observe(section)
+      if (entry.intersectionRatio >= 0.6) footer.classList.add('here')
+      else if (!entry.isIntersecting) footer.classList.remove('here')
+    }, { threshold: [0, 0.6] }).observe(footer)
 
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
     const clamp = (value) => Math.min(1, Math.max(0, value))
