@@ -79,12 +79,16 @@
       const [width, height] = [screen.offsetWidth, screen.offsetHeight]
       const size = width * 0.29
       const left = (width - size) / 2
-      const top = height * 0.3
+      const top = (height - size) / 2
       const holder = icon.parentElement
       const target = body.offsetTop + screen.offsetTop + top + size / 2
       const fly = `translateY(${target - holder.offsetTop - icon.offsetHeight / 2}px) scale(${size / icon.offsetWidth})` // read before any write
-      app.style.setProperty('--from', `translate(${left}px,${top}px) scale(${size / width})`)
-      app.style.setProperty('--crop', `${height - width}px`)
+      const from = `translate(${left}px,${top}px) scale(${size / width})`
+      if (app.style.getPropertyValue('--from') !== from) {
+        app.style.setProperty('--from', from)
+        app.style.setProperty('--crop', `${height - width}px`)
+        for (const animation of app.getAnimations()) animation.finish() // on the icon at once, not on its way there
+      }
       holder.style.setProperty('--fly', fly)
       for (const { page } of [home, detail, sheet]) for (const animation of page.getAnimations({ subtree: true })) animation.cancel()
       if (still) return
@@ -267,8 +271,8 @@
     card.play = () => {
       if (playing) return
       playing = new AbortController()
+      run(playing.signal).catch(() => {}) // first: it sets where the app grows from
       card.classList.add('live')
-      run(playing.signal).catch(() => {})
     }
     card.stop = () => {
       playing?.abort()
