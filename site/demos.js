@@ -23,50 +23,50 @@
       sheet: 'player',
       tabs: true,
       async play(ios) {
-        await ios.stay(2300)
+        await ios.stay(1400)
         await ios.present()
-        await ios.stay(2400)
+        await ios.stay(1200)
         ios.show('home') // out of sight, under the player
         await ios.dismiss([50, 18])
-        await ios.stay(1200)
+        await ios.stay(600)
         await ios.lower() // down to the tab bar
-        await ios.stay(250)
+        await ios.stay(120)
         await ios.push('library', [33, 93])
-        await ios.stay(1500)
+        await ios.stay(800)
         ios.raise(310)
         await ios.push('book', [47, 73])
-        await ios.stay(2100)
+        await ios.stay(1100)
         await ios.push('series', [30, 46.7])
-        await ios.stay(2500)
+        await ios.stay(1300)
         await ios.close()
         ios.show('statistics')
-        await ios.stay(650)
+        await ios.stay(350)
         await ios.open()
       },
     },
     vinarium: {
       pages: ['1', '2', '3'],
       async play(ios) {
-        await ios.stay(2300)
+        await ios.stay(1400)
         await ios.push('2', [42, 49])
-        await ios.stay(2300)
+        await ios.stay(1400)
         await ios.pop([9, 9.6])
-        await ios.stay(1100)
+        await ios.stay(600)
         await ios.push('3', [89, 67.5])
-        await ios.stay(2500)
+        await ios.stay(1300)
         await ios.pop()
       },
     },
     shuhari: {
       pages: ['1', '2', '3'],
       async play(ios) {
-        await ios.stay(2300)
+        await ios.stay(1400)
         await ios.push('2')
-        await ios.stay(2400)
+        await ios.stay(1200)
         await ios.pop()
-        await ios.stay(1100)
+        await ios.stay(600)
         await ios.push('3')
-        await ios.stay(2400)
+        await ios.stay(1200)
         await ios.pop()
       },
     },
