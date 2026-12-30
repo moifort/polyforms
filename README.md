@@ -1,6 +1,6 @@
 # Polyforms
 
-The home page of Polyforms: the published apps, the open projects and how to get in touch.
+The home page of Polyforms: the published apps and how to get in touch.
 
 The page is static, in `site/`, with no build step. French is the source language, in
 `site/index.html`; the English text is in `site/i18n.js`.

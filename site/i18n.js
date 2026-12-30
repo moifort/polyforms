@@ -4,7 +4,6 @@
     'meta.description': 'Polyforms makes apps for iPhone, Android and Mac: reading, wine, cooking, voice dictation and Mac monitoring.',
     skip: 'Skip to the apps',
     'nav.apps': 'Apps',
-    'nav.projects': 'Projects',
     'hero.text': 'Simple apps for iPhone, Android and Mac.',
     'hero.alt': 'Six pieces of glass that form the letter P',
     boukin: 'One photo, and the book joins the library.',
@@ -14,15 +13,7 @@
     stats: 'The state of the Mac, live in the menu bar.',
     'play.soon': '* Soon on Google Play',
     'on.macfree': 'Mac, free and open source',
-    'projects.text': 'Tools, a game and connected objects, all with public code.',
-    'p.seestar': 'Images from the Seestar S30 telescope in full screen, on Apple TV, iPad and iPhone.',
-    'p.moyo': 'Go on the Mac against sixteen opponents, from beginner to dan, with no connection.',
-    'p.label': '3D-printable labels for Gridfinity storage bins.',
-    'p.virt': 'A pixel-art fishing island to explore in the browser.',
-    'p.stock': 'A sensor for Apple Home that warns when a jar is running low.',
-    'p.fan': 'CREATE ceiling fans in the Home app, without the cloud.',
-    'p.audible': 'A TypeScript client for the Audible library and catalogue.',
-    'p.kindle': 'A TypeScript client that reads a Kindle library.',
+    'contact.hello': 'Hello,',
   }
   const root = document.documentElement
   const button = document.getElementById('lang')
