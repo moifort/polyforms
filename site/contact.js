@@ -1,5 +1,8 @@
 // The contact section: the letters rise and an envelope opens on a letter. A click on it, or on the
 // address, closes the envelope, which loops the loop and flies off, then the mail app opens.
+//
+// The way out is computed, not drawn: every movement below is a function of time, sampled into
+// keyframes, so that the browser plays it without this script.
 {
   const section = document.getElementById('contact')
   const mail = section.querySelector('.mail')
@@ -37,64 +40,150 @@
       }
     }, { threshold: [0, 0.35] }).observe(section)
 
-    // The way out, as keyframes: it leans back, loops the loop, then leaves for the point (x, y). The
-    // envelope always points where it goes, and like a plane it slows down at the top of the loop.
-    const loop = (x, y, radius) => {
-      const steps = 36
-      const path = [{ x: 0, y: 0, turn: 0, speed: 0.25 }, { x: -radius * 0.25, y: radius * 0.06, turn: -5, speed: 0.12 }]
-      for (let i = 0; i <= steps; i++) {
-        const angle = (i / steps) * 2 * Math.PI
-        path.push({
-          x: radius * (Math.sin(angle) + 0.5 * (i / steps)),
-          y: radius * (Math.cos(angle) - 1),
-          turn: (-360 * i) / steps,
-          speed: 0.72 + 0.28 * Math.cos(angle),
-          scale: 1 - (0.28 * i) / steps,
-        })
+    const part = (name) => envelope.querySelector(name)
+    const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value))
+    const smooth = (value) => { const t = clamp(value); return t * t * (3 - 2 * t) }
+
+    // Plays a movement: `frame` gives the styles at a time in ms, one sample every 60th of a second.
+    const play = (element, duration, frame, delay = 0) => {
+      const count = Math.ceil(duration / 16.7)
+      const frames = Array.from({ length: count + 1 }, (_, i) => frame((i / count) * duration))
+      return element.animate(frames, { duration, delay, fill: 'both' })
+    }
+
+    // A fall from 1 to 0 in `time` ms, then rebounds, each [height, time].
+    const fall = (time, ...rebounds) => (t) => {
+      if (t < time) return 1 - (t / time) ** 2
+      let start = time
+      for (const [height, length] of rebounds) {
+        const u = (t - start) / length
+        if (u < 1) return height * 4 * u * (1 - u)
+        start += length
       }
-      // A curve that starts flat, as the loop ends, and climbs to the corner.
-      const from = path.at(-1).x
-      const bend = from + (x - from) * 0.55
-      for (let i = 1; i <= steps; i++) {
-        const t = i / steps
-        const dx = 2 * (1 - t) * (bend - from) + 2 * t * (x - bend)
-        path.push({
-          x: (1 - t) ** 2 * from + 2 * t * (1 - t) * bend + t * t * x,
-          y: t * t * y,
-          turn: -360 + (Math.atan2(2 * t * y, dx) * 180) / Math.PI,
-          speed: 1 + 1.4 * t,
-          scale: 0.72 - 0.3 * t,
-        })
-      }
-      let time = 0
-      const times = path.map((point, i) => {
-        const last = path[i - 1]
-        return last ? (time += Math.hypot(point.x - last.x, point.y - last.y) / ((point.speed + last.speed) / 2)) : 0
+      return 0
+    }
+    // The envelope gives under a blow at `start`, and springs back.
+    const blow = (t, start) => (t < start ? 0 : Math.exp((start - t) / 70) * Math.sin((t - start) / 32))
+
+    // The letter gets a little lift, then drops in; the flap falls on it, bounces, and stays shut.
+    const LANDED = 400
+    const SHUT = 760
+    const CLOSED = 980
+    const close = () => {
+      const height = part('.letter').offsetHeight
+      const from = new DOMMatrix(getComputedStyle(part('.letter')).transform).f / height
+      play(part('.letter'), CLOSED, (t) => {
+        const y = t < 150 ? from - 0.05 * smooth(t / 150) : (from - 0.05) * (1 - clamp((t - 150) / (LANDED - 150)) ** 2)
+        return { transform: `translateY(${y * 100}%) rotate(${-1.6 * Math.sin(clamp(t / LANDED) * Math.PI)}deg)` }
       })
-      return path.map(({ x, y, turn, scale = 1 }, i) => ({
-        transform: `translate3d(${x}px,${y}px,0) rotate(${turn}deg) scale(${scale})`,
-        offset: times[i] / time,
-      }))
+      const drop = fall(SHUT - 330, [0.13, 130], [0.03, 70])
+      const angle = (t) => 180 * (t < 330 ? 1 : drop(t - 330))
+      const hinge = (degrees) => `perspective(40em) rotateX(${degrees}deg)`
+      play(part('.flap-inside'), CLOSED, (t) => ({ transform: hinge(Math.max(90, angle(t))), opacity: angle(t) > 90 ? 1 : 0 }))
+      play(part('.flap-outside'), CLOSED, (t) => ({ transform: hinge(Math.min(90, angle(t))), opacity: angle(t) > 90 ? 0 : 1 }))
+      for (const dim of envelope.querySelectorAll('.dim'))
+        play(dim, CLOSED, (t) => ({ opacity: 0.26 * Math.sin((angle(t) * Math.PI) / 180) }))
+    }
+
+    // The flight, for an envelope `size` wide leaving for the corner (x, y): its path is stepped like that
+    // of a plane. It gives up speed as it climbs and gets it back on the way down, and it never turns
+    // sharply: the curve tightens, holds, tightest at the top, and loosens towards the corner.
+    const fly = (size, x, y) => {
+      const step = size / 80
+      const out = 2 * Math.PI + clamp(Math.atan2(-y, x), 0.45, 1.1)
+      const release = 2 * Math.PI - 0.55
+      const points = []
+      let [px, py, heading, length, time, free] = [0, 0, 0, 0, 0, 0]
+      while (points.length < 4000 && px < x + size && py > y - size) {
+        const push = 0.03 + 0.97 * smooth(length / (size * 0.5))
+        const speed = Math.sqrt(clamp(push + 0.62 * (py / size) + 0.55 * (free / size), 0.03, 9))
+        points.push({ time, x: px, y: py, heading, speed, free: free / size })
+        time += step / speed
+        length += step
+        const bend = 1 / (size * (0.52 + 0.14 * Math.cos(heading)))
+        if (heading < release) heading += step * bend * smooth(length / (size * 0.7))
+        else {
+          heading += step * bend * Math.sqrt(Math.max(0, out - heading) / (out - release))
+          free += step
+        }
+        px += step * Math.cos(heading)
+        py -= step * Math.sin(heading)
+      }
+      return points
     }
 
     const send = async () => {
       away = true
-      envelope.classList.remove('open')
-      await wait(700) // the letter goes in, the flap comes down
+      close()
       const { left, top, width } = envelope.getBoundingClientRect()
-      const ground = envelope.querySelector('.ground')
-      ground.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.5)' }], { duration: 400, delay: 200, fill: 'forwards' })
-      for (const [i, wind] of flight.querySelectorAll('.wind').entries())
-        wind.animate([{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'scaleX(1)', offset: 0.2 }, { opacity: 1, transform: 'scaleX(1)', offset: 0.7 }, { opacity: 0, transform: 'scaleX(1.3)' }], { duration: 1500, delay: 320 + i * 50, fill: 'both' })
-      const gone = flight.animate(loop(innerWidth - left - width * 0.4, -top - width, width * 0.55), { duration: 2000, fill: 'forwards' })
-      await wait(1600)
+      const points = fly(width, innerWidth - left - width / 2, -top - width / 3)
+      const pace = 1500 / points.at(-1).time // the flight lasts 1.5 s, whatever the window
+      const crouch = 230
+      const at = (t) => points.find((point) => point.time * pace >= t) ?? points.at(-1)
+
+      const attitude = (t) => {
+        const point = at(t - crouch)
+        const { heading, free } = point
+        // It sits back before the jump, and lets go of that pose in the first moments of the flight.
+        const back = smooth(t / crouch) * (1 - smooth((t - crouch) / 200))
+        const flying = smooth((t - crouch) / 260)
+        const flutter = flying * Math.sin(t / 34) * 3.2 * point.speed
+        return {
+          x: point.x - width * 0.09 * back,
+          y: point.y + width * 0.035 * back,
+          turn: (-heading * 180) / Math.PI - 7 * back,
+          tilt: 30 * Math.sin(heading / 2) * (heading < 2 * Math.PI ? 1 : 0.6) + flutter,
+          roll: flying * -20 * Math.sin(heading) + flutter * 0.7,
+          size: (1 + 0.1 * Math.sin(Math.min(heading, 2 * Math.PI) / 2) - 0.2 * smooth(heading / 6)) * (1 - 0.42 * smooth(free / 4)),
+          squash: 0.05 * back,
+        }
+      }
+      const pose = (t) => {
+        const { x, y, turn, tilt, roll, size, squash } = attitude(t)
+        return { transform: `translate3d(${x}px,${y}px,0) perspective(${width * 3.2}px) rotateZ(${turn}deg) rotateX(${tilt}deg) rotateY(${roll}deg) scale(${size * (1 + squash)},${size * (1 - squash)})` }
+      }
+      const total = crouch + 1500
+
+      play(flight, CLOSED, (t) => {
+        const hit = blow(t, LANDED) * 0.5 + blow(t, SHUT)
+        return { transform: `translateY(${hit * 2.4}%) scale(${1 + hit * 0.022},${1 - hit * 0.045})` }
+      })
+      await wait(CLOSED)
+      const gone = play(flight, total, pose)
+      play(part('.light'), total, (t) => {
+        const { turn, tilt } = attitude(t)
+        return { opacity: 0.05 * (1 - Math.cos((turn * Math.PI) / 180)) + 0.0014 * Math.abs(tilt) }
+      })
+      // Its shadow stays on the ground: it follows, spreads and fades as the envelope climbs.
+      play(part('.ground'), total, (t) => {
+        const { x, y } = attitude(t)
+        const height = Math.max(0, -y / width)
+        return { transform: `translateX(${x}px) scale(${1 + height * 0.5},${1 + height * 0.3})`, opacity: clamp(1 - height * 1.25) ** 2 }
+      })
+      // A few faint copies a few ms late: the blur of a fast object.
+      const ghosts = [0.3, 0.22, 0.15, 0.08].map((opacity, i) => {
+        const ghost = document.createElement('i')
+        ghost.className = 'ghost'
+        flight.before(ghost)
+        play(ghost, total, (t) => ({ ...pose(t), opacity: opacity * smooth((t - crouch) / 200) }), 8 * (i + 1))
+        return ghost
+      })
+
+      await wait(total - 330)
       location.href = mail.href
       await gone.finished
-      await wait(900)
-      // Another one is laid down, ready for the next message.
+      envelope.classList.remove('open')
+      await wait(1000)
+      for (const ghost of ghosts) ghost.remove()
       for (const animation of envelope.getAnimations({ subtree: true })) if (!(animation instanceof CSSTransition)) animation.cancel()
-      envelope.animate([{ opacity: 0, transform: 'translateY(-40px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.2,1.2,.4,1)' })
-      await wait(500)
+      // Another one drops on the ground, ready for the next message.
+      const drop = fall(300, [0.16, 210], [0.03, 100])
+      play(part('.ground'), 700, (t) => ({ opacity: clamp(1 - drop(t)) ** 2, transform: `scale(${1 + drop(t) * 0.4})` }))
+      await play(flight, 700, (t) => {
+        const hit = blow(t, 300)
+        return { opacity: smooth(t / 160), transform: `translateY(${-drop(t) * 62 + hit * 3}%) rotate(${-5 * drop(t)}deg) scale(${1 + hit * 0.03},${1 - hit * 0.06})` }
+      }).finished
+      for (const animation of envelope.getAnimations({ subtree: true })) if (!(animation instanceof CSSTransition)) animation.cancel()
       away = false
       if (section.classList.contains('here')) envelope.classList.add('open')
     }
