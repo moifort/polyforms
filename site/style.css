@@ -201,8 +201,7 @@ html[lang=en] .flap i{transform:translateY(-20px)}
 /* On a touch screen the buttons over the demo are plain: blurring a moving phone at every frame is costly. */
 @media(hover:none){.live .store{background:rgb(255 255 255/.94);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(hover:hover){a.store:hover,.links a:hover{background:var(--ink);color:#fff}.links a:hover svg{transform:rotate(-10deg) scale(1.15)}.dock a:hover img{transform:translateY(-8px) scale(1.12)}}
-@media(max-width:900px){.stores{gap:6px;margin-inline:-18px}.store{gap:6px;padding:0 12px 0 10px;font-size:13px}.store svg{width:15px;height:15px}}
-@media(max-width:340px){.store{padding:0 9px 0 8px;font-size:12px}}
+@media(max-width:340px){.stores{gap:6px;margin-inline:-18px}.store{gap:6px;padding:0 12px 0 10px;font-size:13px}}
 @media(max-width:760px){
   .app,.app:nth-child(-n+2){grid-column:1/-1;padding-top:48px}
   .list{grid-template-columns:1fr}
