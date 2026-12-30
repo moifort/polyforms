@@ -15,69 +15,83 @@
     })
 
   // A page of the app opens as on iOS: it grows from the middle, or rises from the bottom over the last one.
+  // Only `transform` and `opacity` move here: the graphics chip does all the work, so a phone keeps up.
   const slide = { duration: 720, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'both' }
-  const clip = (top, radius, bottom = top) => ({ clipPath: `inset(${top}% 0% ${bottom}% 0% round ${radius}px)` })
-  // The page left behind shrinks around the island, so the one drawn on its capture stays under the phone's.
-  const back = (page, scale, light, reverse) => {
-    const steps = [{ transform: 'none', filter: 'brightness(1)', ...clip(0, 33) }, { transform: `scale(${scale})`, filter: `brightness(${light})`, ...clip(0, 38) }]
-    for (const step of steps) step.transformOrigin = '50% 3.7%'
-    page.animate(reverse ? steps.reverse() : steps, slide)
+  const play = (node, steps, reverse, options) => node.animate(reverse ? [...steps].reverse() : steps, { ...slide, ...options })
+  const rest = 'translateZ(0)'
+  // The page left behind shrinks around the island (see its transform-origin) and darkens.
+  const back = ({ page, shade }, scale, dark, reverse) => {
+    play(page, [{ transform: rest }, { transform: `${rest} scale(${scale})` }], reverse)
+    play(shade, [{ opacity: 0 }, { opacity: dark }], reverse)
   }
-  // The top of the growing page, with its status bar, shows only once it is in place.
-  const grow = (page) => {
-    page.animate([{ transform: 'scale(.34)', transformOrigin: '50% 50%' }, { transform: 'none', transformOrigin: '50% 50%' }], slide)
-    page.animate([clip(20, 64), { ...clip(7, 36, 0), offset: 0.45 }, clip(0, 33)], { ...slide, easing: 'linear' })
-    page.animate([{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1 }], { ...slide, easing: 'linear' })
+  // The growing page takes over the status bar only once it is in place.
+  const grow = ({ page, card, full }) => {
+    play(page, [{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1 }], false, { easing: 'linear' })
+    play(card, [{ transform: `${rest} scale(.34)` }, { transform: rest }])
+    play(full, [{ opacity: 0 }, { opacity: 1 }], false, { duration: 260, delay: 460, easing: 'linear' })
   }
-  const shrink = (page) => {
-    page.animate([{ transform: 'none', transformOrigin: '50% 50%' }, { transform: 'scale(.34)', transformOrigin: '50% 50%' }], slide)
-    page.animate([clip(0, 33), { ...clip(7, 36, 0), offset: 0.08 }, { ...clip(20, 64), offset: 0.5 }, clip(20, 64)], { ...slide, easing: 'linear' })
-    page.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], { ...slide, easing: 'linear' })
+  const shrink = ({ page, card, full }) => {
+    play(full, [{ opacity: 1 }, { opacity: 0 }], false, { duration: 60, easing: 'linear' })
+    play(card, [{ transform: rest }, { transform: `${rest} scale(.34)` }])
+    play(page, [{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], false, { easing: 'linear' })
   }
-  // The sheet stops under the status bar.
-  const rise = (page, reverse) => {
-    const shape = { opacity: 1, clipPath: 'inset(6.7% 0% 0% 0% round 24px 24px 33px 33px)' }
-    const steps = [{ transform: 'translateY(95%)', ...shape }, { transform: 'none', ...shape }]
-    page.animate(reverse ? steps.reverse() : steps, slide)
-  }
+  const rise = ({ page }, reverse) => play(page, [{ transform: 'translate3d(0,101%,0)' }, { transform: rest }], reverse)
 
   // The card's icon flies to the phone's home screen, then grows into the app, as on iOS.
   const phone = (card, stage, name) => {
     const icon = card.querySelector('.icon img')
     const body = el('div', 'phone', stage)
     const screen = el('div', 'screen', body)
-    el('img', 'wallpaper', screen).src = icon.src
+    const picture = (src, className, parent) => {
+      const img = el('img', className, parent)
+      img.alt = ''
+      img.decoding = 'async'
+      img.src = src
+      return img
+    }
+    picture(`screens/${name}-bg.webp`, 'wallpaper', screen)
     const app = el('div', 'launch', screen)
-    const shots = [1, 2, 3].map((n) => {
-      const shot = el('img', 'shot', app)
-      shot.src = `screens/${name}-${n}.webp`
-      shot.alt = ''
-      return shot
-    })
-    el('img', 'splash', app).src = icon.src
+    const view = (n, inCard, whole) => {
+      const page = el('div', 'page', app)
+      const src = `screens/${name}-${n}.webp`
+      const card = inCard && picture(src, 'card', page)
+      const full = whole && picture(src, 'full', page)
+      return { page, card, full, shade: el('i', 'shade', page) }
+    }
+    const [home, detail, sheet] = [view(1, false, true), view(2, true, true), view(3, true, false)]
+    detail.page.classList.add('unseen')
+    sheet.page.classList.add('below')
+    picture(icon.src, 'splash', app)
     el('i', 'island', screen)
+    // Decoded ahead, so that no page is decoded in the middle of a move.
+    const ready = Promise.all([...stage.querySelectorAll('img')].map((img) => img.decode().catch(() => {})))
 
+    // The card is measured once per scroll position, not at every move of the mouse.
+    let box = null
+    let measured = null
     card.addEventListener('pointermove', (event) => {
-      const box = card.getBoundingClientRect()
+      if (event.pointerType !== 'mouse') return
+      if (measured !== scrollY) [box, measured] = [card.getBoundingClientRect(), scrollY]
       body.style.setProperty('--ry', `${((event.clientX - box.left) / box.width - 0.5) * 16}deg`)
       body.style.setProperty('--rx', `${((event.clientY - box.top) / box.height - 0.5) * -9}deg`)
     })
     return async (signal) => {
-      const size = screen.offsetWidth * 0.29
-      const left = (screen.offsetWidth - size) / 2
-      const top = screen.offsetHeight * 0.3
+      const [width, height] = [screen.offsetWidth, screen.offsetHeight]
+      const size = width * 0.29
+      const left = (width - size) / 2
+      const top = height * 0.3
       const holder = icon.parentElement
-      app.style.setProperty('--from', `translate(${left}px,${top}px) scale(${size / screen.offsetWidth})`)
-      app.style.setProperty('--crop', `${screen.offsetHeight - screen.offsetWidth}px`)
       const target = body.offsetTop + screen.offsetTop + top + size / 2
-      holder.style.setProperty('--fly', `translateY(${target - holder.offsetTop - icon.offsetHeight / 2}px) scale(${size / icon.offsetWidth})`)
-      const [home, detail, sheet] = shots
-      for (const shot of shots) for (const animation of shot.getAnimations()) animation.cancel()
+      const fly = `translateY(${target - holder.offsetTop - icon.offsetHeight / 2}px) scale(${size / icon.offsetWidth})` // read before any write
+      app.style.setProperty('--from', `translate(${left}px,${top}px) scale(${size / width})`)
+      app.style.setProperty('--crop', `${height - width}px`)
+      holder.style.setProperty('--fly', fly)
+      for (const { page } of [home, detail, sheet]) for (const animation of page.getAnimations({ subtree: true })) animation.cancel()
       if (still) return
-      await wait(2900, signal)
+      await Promise.all([wait(2900, signal), ready])
       for (;;) {
         // A page opens from the middle, a second one rises from the bottom, then each goes back where it came from.
-        back(home, 0.93, 0.4)
+        back(home, 0.93, 0.6)
         grow(detail)
         await wait(2500, signal)
         back(detail, 0.91, 0.5)
@@ -86,7 +100,7 @@
         back(detail, 0.91, 0.5, true)
         rise(sheet, true)
         await wait(1100, signal)
-        back(home, 0.93, 0.4, true)
+        back(home, 0.93, 0.6, true)
         shrink(detail)
         await wait(1900, signal)
       }
@@ -129,9 +143,10 @@
       const frame = (time) => {
         if (signal.aborted) return
         level += (target - level) * 0.12
-        draw(time, level)
+        if (level > 0.004) draw(time, level) // silent, the line stays flat
         requestAnimationFrame(frame)
       }
+      draw(0, 0)
       requestAnimationFrame(frame)
       for (;;) {
         text.replaceChildren()
@@ -177,8 +192,8 @@
   }
 
   const stats = (card, stage) => {
-    stage.innerHTML = `<div class="menubar"><canvas width="96" height="36"></canvas><b></b><time>9:41</time></div>
-      <div class="popover"><div><span>CPU</span><b></b></div><canvas width="560" height="190"></canvas>
+    stage.innerHTML = `<div class="menubar"><span class="plot"><canvas width="98" height="36"></canvas></span><b></b><time>9:41</time></div>
+      <div class="popover"><div><span>CPU</span><b></b></div><span class="plot"><canvas width="572" height="190"></canvas></span>
       <div><span>RAM</span><b></b></div><meter min="0" max="16"></meter></div>`
     const [small, large] = stage.querySelectorAll('canvas')
     const [bar, cpu, ram] = stage.querySelectorAll('b')
@@ -186,16 +201,17 @@
     const load = Array.from({ length: 48 }, (_, i) => 14 + 8 * Math.sin(i / 3) + 5 * Math.sin(i * 1.7))
     let burst = 6
     let memory = 10.8
-    const area = (canvas, slide) => {
+    // The curve is drawn once per reading, one step wider than its window, then slides by that step.
+    const area = (canvas) => {
       const ink = canvas.getContext('2d')
       const { width, height } = canvas
-      const step = width / (load.length - 3)
+      const step = width / (load.length - 2)
       const y = (value) => height - 3 - (height - 8) * (value / 100)
       ink.clearRect(0, 0, width, height)
       ink.beginPath()
       ink.moveTo(-step, height)
       load.forEach((value, i) => {
-        const x = (i - 1 - slide) * step
+        const x = (i - 1) * step
         const before = load[Math.max(0, i - 1)]
         ink.bezierCurveTo(x - step / 2, y(before), x - step / 2, y(value), x, y(value))
       })
@@ -212,27 +228,29 @@
     }
     return async (signal) => {
       figures()
-      area(small, 0)
-      area(large, 0)
+      area(small)
+      area(large)
       if (still) return
-      let since = performance.now()
-      const frame = (time) => {
+      let start = null
+      for (;;) {
+        const slides = [small, large].map((canvas) =>
+          canvas.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${-100 / (load.length - 2)}%,0,0)` }], { duration: 420, fill: 'forwards' }),
+        )
+        await slides[0].ready
+        start = start === null || slides[0].startTime - start > 500 ? slides[0].startTime : start + 420
+        for (const slide of slides) slide.startTime = start
+        await Promise.all([slides[0].finished, wait(0, signal)])
         if (signal.aborted) return
-        while (time - since > 420) {
-          since += 420
-          if (burst > 0) burst -= 1
-          else if (Math.random() < 0.2) burst = 5
-          const goal = burst > 0 ? 55 + Math.random() * 38 : 8 + Math.random() * 16
-          load.push(load.at(-1) + (goal - load.at(-1)) * 0.5)
-          load.shift()
-          memory = Math.min(13, Math.max(9.5, memory + (Math.random() - 0.48) * 0.3))
-          figures()
-        }
-        area(small, Math.max(0, (time - since) / 420))
-        area(large, Math.max(0, (time - since) / 420))
-        requestAnimationFrame(frame)
+        if (burst > 0) burst -= 1
+        else if (Math.random() < 0.2) burst = 5
+        const goal = burst > 0 ? 55 + Math.random() * 38 : 8 + Math.random() * 16
+        load.push(load.at(-1) + (goal - load.at(-1)) * 0.5)
+        load.shift()
+        memory = Math.min(13, Math.max(9.5, memory + (Math.random() - 0.48) * 0.3))
+        figures()
+        area(small)
+        area(large)
       }
-      requestAnimationFrame(frame)
     }
   }
 
