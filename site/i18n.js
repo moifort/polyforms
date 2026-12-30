@@ -13,7 +13,6 @@
     stats: 'Slow Mac? One glance and you know why.',
     'play.soon': '* Soon on Google Play',
     'on.macfree': 'Mac, free and open source',
-    'contact.hello': 'Hello,',
   }
   const root = document.documentElement
   const button = document.getElementById('lang')
